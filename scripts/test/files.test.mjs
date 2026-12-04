@@ -101,3 +101,17 @@ test('logPath refuses without a reviewers root and reviewer', () => {
   assert.throws(() => logPath({ reviewersRoot: '', reviewer: '' }));
   assert.equal(logPath({ reviewersRoot: 'root', reviewer: 'clara' }), join('root', 'clara', 'calibration.jsonl'));
 });
+
+test('specialistReview cant-decide routes back to the reviewer and is checked', () => {
+  const doc = example();
+  const item = doc.items['requirements.access.who-sees-bookers'];
+  item.specialistReview = { specialist: 'security', outcome: 'cant-decide', why: 'Depends on how long users stay on shared machines', date: '2026-12-06' };
+  const { errors } = applyRule(doc);
+  assert.deepEqual(errors, []);
+  assert.equal(item.route, 'reviewer');
+  item.specialistReview.outcome = 'decided';
+  assert.match(applyRule(doc).errors.join('\n'), /outcome must be cant-decide/);
+  item.specialistReview = { outcome: 'cant-decide', why: 'x' };
+  item.specialist = null;
+  assert.match(applyRule(doc).errors.join('\n'), /without a specialist/);
+});

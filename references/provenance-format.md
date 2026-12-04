@@ -57,4 +57,20 @@ requirements.access.session-expiry:
   date: 2026-12-06
 ```
 
-The rater judges the specialist's decision for uncertainty the same way it judges a writing agent. A specialist that can't decide records nothing here; the item stays routed and its level stays Review for the reviewer.
+The rater judges the specialist's decision for uncertainty the same way it judges a writing agent.
+
+## Specialist couldn't decide
+
+A specialist that looked and couldn't decide adds a `specialist-review` block to the item's existing entry. The origin doesn't change, because nobody decided anything.
+
+```yaml
+requirements.access.session-expiry:
+  origin: own
+  specialist-review:
+    specialist: security
+    outcome: cant-decide
+    why: depends on how long people stay signed in on shared machines
+    date: 2026-12-06
+```
+
+`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show "the specialist looked and couldn't decide" instead of "waiting for the specialist". If the specialist later decides, replace the entry with a `specialist` one.

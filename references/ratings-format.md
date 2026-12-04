@@ -28,6 +28,7 @@ Each item:
 | `factors.impact` | rater | `value`, `why` |
 | `factors.leverage` | rater | `value`, `why`. Shown as "reviewer leverage" in full |
 | `specialist` | rater | The profile specialist the item goes to, or `null` |
+| `specialistReview` | rater | Only when the specialist looked and couldn't decide: `{ specialist, outcome: "cant-decide", why, date }`, copied from the provenance record. The item's route goes back to `reviewer` |
 | `level` | apply-rule | `review`, `maybe` or `skip` |
 | `route` | apply-rule | `reviewer` or `specialist:<name>` |
 | `step` | apply-rule | Which rule step decided the level, 1 to 4 |

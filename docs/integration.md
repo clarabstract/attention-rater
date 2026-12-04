@@ -18,7 +18,7 @@ What other skills and packages need before attention-rater is used. None of it i
 ## review-viewer package
 
 1. **Import the rule, don't copy it.** The adapter passes `rate` from `scripts/rule.mjs` (`adapter.attention.rate`), as the viewer design's open question 9 proposes. How the package gets the file (git dependency on this repo at a tag, or the skill passing its own path) is for the viewer work to choose.
-2. **Read `review/attention.json`** into each target's `attention`. The shape matches the viewer design's `Attention` type.
+2. **Read `review/attention.json`** into each target's `attention`. The shape matches the viewer design's `Attention` type. One addition: an item can carry `specialistReview` (the specialist looked and couldn't decide, with a one-line reason). Show it in the popup next to the route, so "couldn't decide" reads differently from "waiting for the specialist".
 3. **`calibrate` writes lines through `scripts/calibration-log.mjs`** (`correctionEntry`, `appendEntries`), so the log has one format owner.
 4. Today's page draws review / maybe / skip as high / normal / low (`PAGE_LEVEL` in `rule.mjs`).
 

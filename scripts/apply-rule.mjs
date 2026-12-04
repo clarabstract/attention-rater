@@ -49,6 +49,12 @@ export function checkItem(ref, item) {
   if (item.specialist !== undefined && item.specialist !== null && (typeof item.specialist !== 'string' || !item.specialist)) {
     errors.push(`${ref}: specialist must be a name or null`);
   }
+  const sr = item.specialistReview;
+  if (sr !== undefined && sr !== null) {
+    if (!item.specialist) errors.push(`${ref}: specialistReview without a specialist`);
+    if (sr.outcome !== 'cant-decide') errors.push(`${ref}: specialistReview outcome must be cant-decide (a decision goes in decided, origin specialist)`);
+    for (const p of whyProblems(sr.why)) errors.push(`${ref}: specialistReview reason ${p}`);
+  }
   return errors;
 }
 
@@ -65,7 +71,10 @@ export function applyRule(doc) {
     const itemErrors = checkItem(ref, item);
     errors.push(...itemErrors);
     if (itemErrors.length) continue;
-    const r = rate(item.factors, { specialist: item.specialist ?? null });
+    const r = rate(item.factors, {
+      specialist: item.specialist ?? null,
+      specialistCantDecide: item.specialistReview?.outcome === 'cant-decide',
+    });
     if (item.level !== r.level || item.route !== r.route || item.step !== r.step) {
       changed.push({ ref, from: item.level ?? null, to: r.level });
       item.level = r.level;

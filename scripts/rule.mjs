@@ -29,10 +29,12 @@ function check(name, value, allowed) {
  * @param {object} [options]
  * @param {string|null} [options.specialist]  the profile specialist whose area covers this item (or its
  *                          mechanism half), as judged by the rater; null when none fits.
+ * @param {boolean} [options.specialistCantDecide]  the specialist looked and recorded that it can't decide;
+ *                          the item comes back to the reviewer.
  * @returns {{ level: 'review'|'maybe'|'skip', route: string, step: 1|2|3|4 }}
  *   route is 'reviewer' or 'specialist:<name>'. step is the rule step that decided the level.
  */
-export function rate(factors, { specialist = null } = {}) {
+export function rate(factors, { specialist = null, specialistCantDecide = false } = {}) {
   if (factors === null || typeof factors !== 'object') throw new TypeError('factors must be an object');
   const decided = valueOf(factors.decided);
   const uncertainty = valueOf(factors.uncertainty);
@@ -49,7 +51,9 @@ export function rate(factors, { specialist = null } = {}) {
   // A profile specialist sees items in its area whatever the reviewer's level.
   // Once it has decided, the rater records that as a decision and the item no
   // longer names a specialist.
-  const route = specialist ? `specialist:${specialist}` : 'reviewer';
+  // A specialist that couldn't decide hands the item back to the reviewer.
+  if (specialistCantDecide && !specialist) throw new TypeError('specialistCantDecide needs a specialist');
+  const route = specialist && !specialistCantDecide ? `specialist:${specialist}` : 'reviewer';
 
   // 1. Goes no further than a decision the person made.
   if (decided === 'yes') return { level: 'skip', route, step: 1 };

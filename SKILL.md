@@ -54,7 +54,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
    - **Reviewer leverage** (high / medium / low): how much this reviewer's review adds. Functionality, usability and product design are always theirs: **high** for any item that decides them, including the policy half of security items (who may see or do what). Their specialties raise it. Outside both, it's low. A specialty never makes a trivial item worth a look; that's what impact is for. Always write "reviewer leverage" in full, never just "leverage".
 
-   - **Specialist:** if the profile names a specialist whose area covers the item, or its mechanism half (for example security mechanisms), set `specialist` to that specialist's name as the profile gives it, in lowercase kebab-case (`security`, `test-adequacy`). Also set it when agent uncertainty is high and a specialist's area fits the item better than the reviewer's specialties. Otherwise null.
+   - **Specialist:** if the profile names a specialist whose area covers the item, or its mechanism half (for example security mechanisms), set `specialist` to that specialist's name as the profile gives it, in lowercase kebab-case (`security`, `test-adequacy`). Also set it when agent uncertainty is high and a specialist's area fits the item better than the reviewer's specialties. Otherwise null. If the provenance entry has a `specialist-review` block with `outcome: cant-decide`, keep `specialist` set and copy the block into the item as `specialistReview`; the item then goes back to the reviewer. Judge agent uncertainty as high: if a specialist couldn't decide, the agent didn't know either.
 
    Write every reason as one line under 200 characters about the item, not a retelling of it. Good: "No source for the 3-retry limit and backoff wasn't mentioned". Bad: anything that copies a case, an example or test data.
 
@@ -81,7 +81,7 @@ You don't handle corrections. The review page re-rates a corrected item with the
 node scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"
 ```
 
-When a specialist decides a routed item, the caller records it in its provenance record (origin `specialist`) and runs you again on that item.
+When a specialist decides a routed item, the caller records it in its provenance record (origin `specialist`) and runs you again on that item. When the specialist can't decide, the caller adds a `specialist-review` block to the item's entry instead and runs you again, and the item comes back to the reviewer.
 
 ## Files
 

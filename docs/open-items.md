@@ -8,7 +8,7 @@ What v0 picked where the design left something open, and what still needs Clara.
 
 2. **How a specialist records a decision:** a provenance origin `specialist`, with the specialist's name, a one-line decision and the date. The rater then judges it like any decision: `yes` if the item goes no further, `partly` otherwise. Recommendation: keep it. It's what the design guessed at.
 
-3. **How a specialist says "can't decide":** it records nothing. The item stays routed to the specialist and stays Review for the reviewer, so it reaches the reviewer anyway. Recommendation: add a one-line `cant-decide` record only if the page needs to show "the specialist looked and couldn't decide" separately from "the specialist hasn't looked yet". I'd wait and see.
+3. **How a specialist says "can't decide":** a `specialist-review` block on the item's provenance entry, with `outcome: cant-decide` and a one-line reason (added 2026-12-04 at Clara's request). The item goes back to the reviewer as Review, and the ratings file carries the reason, so the page can tell "couldn't decide" from "hasn't looked yet".
 
 4. **Miss entries in the calibration log:** the design names them but gives no fields. Picked: `level` (maybe or skip), `source` (acceptance, finding or bug) and `what` (one line). Recommendation: keep it.
 

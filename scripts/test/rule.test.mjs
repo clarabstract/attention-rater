@@ -83,3 +83,9 @@ test('rejects unknown values', () => {
   assert.throws(() => rate({ decided: 'no', uncertainty: 'low', impact: 'low' }), RangeError);
   assert.throws(() => rate({ decided: 'no', uncertainty: 'low', impact: 'low', leverage: 'low' }, { specialist: '' }), TypeError);
 });
+
+test('a specialist that can\'t decide hands the item back to the reviewer, still Review', () => {
+  assert.deepEqual(rate({ decided: 'no', uncertainty: 'high', impact: 'high', leverage: 'low' }, { specialist: 'security', specialistCantDecide: true }),
+    { level: 'review', route: 'reviewer', step: 2 });
+  assert.throws(() => rate({ decided: 'no', uncertainty: 'high', impact: 'high', leverage: 'low' }, { specialistCantDecide: true }), TypeError);
+});
