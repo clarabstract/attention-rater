@@ -1,6 +1,8 @@
 # Wiring it in
 
-What other skills and packages need before attention-rater is used. None of it is done. Written 2026-12-04, against the skills as they were that night; the review page was being moved into its own package the same night, so check that work before starting.
+What other skills and packages need before attention-rater is used. Written 2026-12-04. **Done the same day**, except where marked below: review-viewer v0.4.0 to v0.4.4 (level pill, factor popup, corrections, `calibrate`, the Detail control on the component page), solution-planner and spec-service read `review/attention.json` and pass the rule and log module to the page through `loadRater` (the `ATTENTION_RATER_DIR` environment variable, or the `attention-rater` folder beside the skill), and the skills' docs describe the provenance record, the rater run, specialist routing, calibration and misses.
+
+Not done: the "already decided, find where I said it" wake and `told` proposal on the review page; reviewer settings on the page; a real end-to-end run on a plan or package; nothing has been looked at in a browser. Choices made while wiring: item-level entries in the planner's `attention` list are removed (line flags and notes' own levels stay); unrated items show at normal with no pill; the viewer gets the rule from the calling skill, not as a dependency, because this repo is private.
 
 ## solution-planner
 
