@@ -1,0 +1,127 @@
+# Attention rater: design
+
+Status: agreed in discussion with Clara on 2026-12-03 (Vancouver time). Not yet built, and nothing in any skill has changed. Sections marked **Proposed** were not discussed and still need her OK.
+
+## What it is
+
+An independent agent that decides which items a person reviews. It rates plan items (solution-planner), component spec items (spec-component) and, later, code. It rates for one named reviewer, using that reviewer's profile and calibration log.
+
+**Where it lives: its own skill, `attention-rater`.** It isn't part of solution-planner, because spec-component uses it too. The rating rules, the provenance format and the calibration log format live in this skill. The page parts (the pill, the popup, writing corrections to the log) live in the shared review viewer package (see `review-viewer-design.md`, which already includes them). The rule itself ships from this skill as a small function module that each skill passes to the viewer through its adapter, so the viewer never has its own copy of the rule. Each skill that writes reviewable items keeps its own provenance record and runs the rater as a subagent.
+
+## The four factors
+
+| Factor | Meaning | Where the value comes from |
+| --- | --- | --- |
+| **Already decided** | The item goes no further than a decision the person made. Values: yes / partly / no. | The provenance record of the skill that wrote the item (below). The rater checks the item against the quoted decision. |
+| **Agent uncertainty** | How unsure the agent was about the item: does it actually know what to do here? | Judged by the rater itself, never taken from the writing agent's word. Signs: no source for the choice, a guess stated as fact, a reasonable alternative nobody mentioned. Agents are more often wrongly confident than openly unsure, so the rater looks for those signs actively. |
+| **Impact if wrong** | How costly or hard to undo a mistake would be, at this plan's stakes. | The rater's judgement. |
+| **Reviewer leverage** | How much this reviewer's review adds. | The reviewer profile: specialties, plus functionality, usability and product design, which are always the reviewer's. |
+
+Always write "reviewer leverage" in full, never just "leverage".
+
+## The rule
+
+Checked top to bottom. The first step that applies wins.
+
+1. **Already decided, exact match:** the item goes no further than a decision the person made. **Skip.**
+2. **Agent uncertainty high:** someone has to decide, whatever the impact or reviewer leverage.
+   - If the reviewer profile names a specialist (agent or person) whose specialties fit the item better than the reviewer's, it goes to that specialist first.
+   - If the specialist decides, the decision is recorded as the specialist's, and the item is rated again from step 1 with that decision. The policy and usability half of the item still goes to the reviewer.
+   - If there's no such specialist, or the specialist can't decide, it's **Review** for the reviewer, even outside their specialties. The reviewer is where it ends up.
+3. **Agent uncertainty medium:** **Review** if reviewer leverage is high, otherwise **Maybe**.
+4. **Agent uncertainty low:** **Review** if impact is high *and* reviewer leverage is high. **Maybe** if impact is medium and reviewer leverage is high. Otherwise **Skip**.
+
+- Anything the agent added on top of a decision (origin `built-on`) is rated as new, from step 2 down. Only the added part counts.
+- There's no cap on how many items are Review. A cap would hide things the agent genuinely doesn't know.
+- Skip is the default. Most items should be Skip: the goal is the smallest review surface that still catches what matters.
+- Security: the mechanism half of a security item still routes to the security specialist as the reviewer profile says. The policy and usability half (who may do what, how it feels to the user) is rated by this rule like anything else.
+
+The rule was derived from Clara rating 15 example items. It fits all 15, but it was written to fit them, so the calibration log is what really tests it.
+
+## Levels on the page
+
+| Level | Shown as | On the page |
+| --- | --- | --- |
+| Review | today's `high` | Marked, listed first in the strip at the top |
+| Maybe | today's `normal` | One line, the rest a click away. It means "close call". |
+| Skip | today's `low` | Folded into a count such as "12 routine items" that opens on demand. Lines inside a component are dimmed, never hidden. |
+
+Change from today: `normal` stops being the default for "everything else". The rule's default is Skip.
+
+## Seeing and correcting a rating
+
+- Each item shows a pill with its level.
+- Clicking the pill opens a popup listing the four factors. Each shows its value and the rater's one line of reasoning, so the reviewer sees why before changing anything. No round trip to an agent is needed.
+- Clicking a factor lets the reviewer change it: high / medium / low, or yes / partly / no for already decided. The item re-rates from the rule.
+- **Agent uncertainty is shown but can't be changed.** It describes the agent's position, so the reviewer can't make it wrong. When it was misjudged, that shows up as a miss.
+- **Already decided, corrected to yes** (the rater didn't find a decision the reviewer says they made): the writing skill searches for where the reviewer said it. The planner can, because its review answerer already reads the planning session's transcript, and the review page already talks to it. The answerer stays read-only: if it finds the decision, it proposes the quote on the page, and the `told` entry is saved only when the reviewer clicks to confirm it. The item then re-rates. If it finds nothing, it asks the reviewer on the page where they said it. The reviewer can also just decide it there, which makes it `told` from then on. If neither turns it up, it wasn't decided.
+- **Already decided, corrected to no** (the rater claimed a decision the reviewer didn't mean): the popup already shows the origin and quote. The reviewer confirms that's not what they meant.
+
+The rater itself never reads chat. Only the writing skill searches its own transcript, and only for this one case.
+
+## Provenance record
+
+Every skill that writes reviewable items records each item's origin when it writes the item. Nobody reconstructs it later from chat logs.
+
+| Origin | Means | Records |
+| --- | --- | --- |
+| `told` | The person decided this | A short quote of their words, and the date |
+| `built-on` | The agent extended a `told` decision | Which decision it builds on, and what the agent added |
+| `own` | The agent decided alone | Nothing more |
+| `from-solution` | (spec-component only) It comes from the plan | The slice requirement's key, such as `room-booking:requirements.bookings.no-overlap` |
+
+The quote is required for `told`, because the record is the agent reporting on itself, and an agent can claim `told` for something it actually extended. The quote is what lets the rater check that the item doesn't go beyond it.
+
+- **Plans:** solution-planner keeps the record in the solution folder. It's committed with the plan and kept after approval. Entries are removed along with their items, so it doesn't go stale. It is never copied into packages: it's planner prose, and the information rules keep that on the plan side.
+- **Specs:** spec-component keeps its own record in the package, in the same format. `from-solution` cites requirement keys only, and keys are allowed across the plan/package line. It lives at `review/provenance.yaml` in the package root, the same path as the planner's, and never in `spec/`. It's keyed by item: the export name for a library, or the entity or operation path for a service. The spec agent's provisional choices go in as `own` entries, and the reviewer's tick marks each one decided (Clara, 4 Dec).
+- **Code:** the same, one layer down. `told` can cite a spec item.
+
+**Proposed** location and shape for plans, `review/provenance.yaml`, keyed by item reference:
+
+```yaml
+requirements.bookings.no-overlap:
+  origin: told
+  quote: "no double booking"
+  date: 2026-12-02
+requirements.bookings.recurring-clash:
+  origin: built-on
+  on: requirements.bookings.no-overlap
+  added: a recurring series is rejected whole if one occurrence clashes
+solution-spec.components.booking-store:
+  origin: own
+```
+
+## Calibration log
+
+`<reviewers-root>/<reviewer>/calibration.jsonl`: append-only, read on every rater run. Item references only, never case text.
+
+It holds two kinds of entry:
+
+1. **Correction:** the reviewer changed a factor. The entry records the date, the solution or package, the skill, the item, the factor, the old and new values, the rater's one line of reasoning, and the level before and after. Keeping the reasoning lets later runs spot patterns, such as "keeps overrating impact on UI copy".
+2. **Miss:** an acceptance failure, finding or bug traced to an item rated below Review. It's written by whichever thread traces it, as today.
+
+Silence means the rater was right. There are no "worth it" or "waste" taps and no override entries. The reviewer never spends time confirming correct ratings. The cost: a Review item skipped without a correction leaves no trace.
+
+**Proposed** correction line:
+
+```json
+{"date":"2026-12-05","scope":"room-booking","skill":"solution-planner","item":"requirements.bookings.recurring-clash","kind":"correction","factor":"impact","from":"high","to":"medium","why":"recurring bookings are rare at this stakes level","level":{"from":"review","to":"maybe"}}
+```
+
+## Changes this needs elsewhere
+
+Listed for later. None made.
+
+- **project-orchestrator SKILL.md, "Review attention":** replace the scoring and calibration text with a pointer to this skill. The old text: impact × uncertainty × leverage, "functionality always goes to the person", and verdict / miss / override entries.
+- **Reviewer profile** (`data/reviewers/clara/profile.md`): the row "Anything else outside the specialties: nobody extra" conflicts with step 2. Anything the agent doesn't know goes to a better-fitting specialist if the profile names one, and otherwise to the reviewer. The specialist table then serves two purposes: routing security mechanisms, and taking high-uncertainty items in its area.
+- **review-viewer design:** done in that thread on 2026-12-03. Corrections are stored in `answers.yaml` as a `factors` field. `calibrate` logs the net change per factor when answers are applied.
+- **solution-planner:** write the provenance record. Run the rater as a subagent. In presentation-format.md, change the Attention section: Skip becomes the default, and the "roughly one in seven" guidance goes.
+- **spec-component:** write its own provenance record, with `from-solution` origins. Run the rater.
+
+## Open
+
+- How a specialist agent records its decision so the rater can treat it as decided. Probably a provenance origin of its own, such as `specialist`, naming the specialist and its reasoning.
+- How a specialist says "can't decide": agreed that the rater judges the specialist's answer for uncertainty, the same way it judges the writing agent. Only the recording format is still open.
+
+- The skill's name, and whether it gets its own repo like the others.
+- Where the rater writes its ratings for the viewer to read: in presentation.yaml as today's `level`, or in a file of its own with the four factors and their reasons. **Proposed:** a file of its own, since the popup needs every factor's value and reason.

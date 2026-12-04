@@ -1,0 +1,39 @@
+# Ratings file
+
+What the rater writes, and what the review viewer's adapter reads to draw the level pill and the factor popup.
+
+**Proposed** location and format, not agreed yet: `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the scripts need no YAML library. Both choices are easy to change: the path is a rater input, and the shape maps one-to-one onto YAML.
+
+It replaces the `attention` list and note `level`s in the planner's `presentation.yaml` once the planner is wired up, because the popup needs every factor's value and reason.
+
+## Shape
+
+See [example-ratings.json](example-ratings.json).
+
+| Field | Holds |
+| --- | --- |
+| `version` | `1` |
+| `reviewer` | The reviewer the items were rated for |
+| `skill` | The skill whose items these are |
+| `scope` | The solution or package name |
+| `rated` | YYYY-MM-DD |
+| `items` | Keyed by item reference, as in the provenance record |
+
+Each item:
+
+| Field | Written by | Holds |
+| --- | --- | --- |
+| `factors.decided` | rater | `value`: yes / partly / no. `origin`: from the provenance record (`told`, `built-on`, `own`, `from-solution`, `specialist`). `quote` and `date` for `told`, `on` for `built-on`, `requirements` for `from-solution`. `why` |
+| `factors.uncertainty` | rater | `value`: high / medium / low. `why`. Shown on the page, never editable |
+| `factors.impact` | rater | `value`, `why` |
+| `factors.leverage` | rater | `value`, `why`. Shown as "reviewer leverage" in full |
+| `specialist` | rater | The profile specialist the item goes to, or `null` |
+| `level` | apply-rule | `review`, `maybe` or `skip` |
+| `route` | apply-rule | `reviewer` or `specialist:<name>` |
+| `step` | apply-rule | Which rule step decided the level, 1 to 4 |
+
+Every `why` is one line, under 200 characters, with no case content. `apply-rule.mjs` refuses reasons that break this in the obvious ways.
+
+This matches the `Attention` shape in the review viewer design: `level`, `route`, and `factors` with `decided`, `uncertainty`, `impact` and `leverage`, each `{ value, why }`, plus `origin` and `quote` on `decided`.
+
+On today's page, `review`, `maybe` and `skip` draw as `high`, `normal` and `low` (`PAGE_LEVEL` in `rule.mjs`).

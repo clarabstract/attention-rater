@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "reviewer": "example-reviewer",
+  "skill": "solution-planner",
+  "scope": "room-booking",
+  "rated": "2026-12-05",
+  "items": {
+    "requirements.bookings.no-overlap": {
+      "factors": {
+        "decided": { "value": "yes", "origin": "told", "quote": "no double booking", "date": "2026-12-02", "why": "The statement restates the quoted decision and adds nothing" },
+        "uncertainty": { "value": "low", "why": "Traced to a decision" },
+        "impact": { "value": "high", "why": "Double bookings break the core promise of the product" },
+        "leverage": { "value": "high", "why": "Functionality is always the reviewer's" }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "requirements.bookings.recurring-clash": {
+      "factors": {
+        "decided": { "value": "partly", "origin": "built-on", "on": "requirements.bookings.no-overlap", "why": "Extends the no-overlap decision to recurring series; rating covers the extension only" },
+        "uncertainty": { "value": "medium", "why": "Rejecting the whole series is one of two reasonable choices and the other was not mentioned" },
+        "impact": { "value": "high", "why": "Users lose a whole series over one clash" },
+        "leverage": { "value": "high", "why": "Functionality is always the reviewer's" }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.access.who-sees-bookers": {
+      "factors": {
+        "decided": { "value": "partly", "origin": "built-on", "on": "requirements.access.admins-only", "why": "Admins-only was decided; the enforcement point was chosen by the agent" },
+        "uncertainty": { "value": "medium", "why": "The resolver filter is stated as fact with no source and other enforcement points exist" },
+        "impact": { "value": "high", "why": "Leaks who booked which room" },
+        "leverage": { "value": "high", "why": "Who may see what is a product decision, so the policy half is the reviewer's" }
+      },
+      "specialist": "security",
+      "level": "review",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "solution-spec.components.booking-list.label": {
+      "factors": {
+        "decided": { "value": "no", "origin": "own", "why": "No decision recorded" },
+        "uncertainty": { "value": "low", "why": "Follows the wording used elsewhere in the plan" },
+        "impact": { "value": "low", "why": "A label is trivial to change later" },
+        "leverage": { "value": "high", "why": "React UI is one of the reviewer's specialties" }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    }
+  }
+}

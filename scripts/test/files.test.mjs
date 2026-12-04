@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { applyRule, whyProblems } from '../apply-rule.mjs';
+import { appendEntries, correctionEntry, missEntry, readLog, summarize, validateEntry, logPath } from '../calibration-log.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const example = () => JSON.parse(readFileSync(join(here, '..', '..', 'references', 'example-ratings.json'), 'utf8'));
+
+test('the example ratings file is valid and its levels match the rule', () => {
+  const doc = example();
+  const { errors, changed } = applyRule(doc);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(changed, []);
+});
+
+test('applyRule fills levels and reports what changed', () => {
+  const doc = example();
+  const [ref] = Object.keys(doc.items);
+  delete doc.items[ref].level;
+  const { errors, changed } = applyRule(doc);
+  assert.deepEqual(errors, []);
+  assert.equal(changed.length, 1);
+  assert.ok(doc.items[ref].level);
+});
+
+test('applyRule rejects a told decision rated no, and an own decision rated yes', () => {
+  const doc = example();
+  const item = Object.values(doc.items)[0];
+  item.factors.decided = { value: 'no', origin: 'told', quote: 'x', why: 'x' };
+  assert.match(applyRule(doc).errors.join('\n'), /decided is no but origin is told/);
+  item.factors.decided = { value: 'yes', origin: 'own', why: 'x' };
+  assert.match(applyRule(doc).errors.join('\n'), /decided is yes but origin is own/);
+});
+
+test('reasons that look like case text are refused', () => {
+  assert.deepEqual(whyProblems('No source cited for the retry count'), []);
+  assert.deepEqual(whyProblems('When rooms move, the agent guessed'), []);
+  assert.ok(whyProblems('Given a booking When it is dragged Then it splits').length);
+  assert.ok(whyProblems('two\nlines').length);
+  assert.ok(whyProblems('x'.repeat(201)).length);
+  assert.deepEqual(whyProblems(''), ['missing']);
+});
+
+test('apply-rule --check exits 1 on a stale level', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rater-'));
+  const file = join(dir, 'attention.json');
+  const doc = example();
+  Object.values(doc.items)[0].level = 'maybe';
+  Object.values(doc.items)[0].factors.decided = { value: 'yes', origin: 'told', quote: 'show a hint', date: '2026-12-02', why: 'matches the quote' };
+  writeFileSync(file, JSON.stringify(doc));
+  assert.throws(() => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, '--check'], { stdio: 'pipe' }));
+  execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file], { stdio: 'pipe' });
+  execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, '--check'], { stdio: 'pipe' });
+});
+
+const correction = () => correctionEntry({
+  date: '2026-12-05', scope: 'room-booking', skill: 'solution-planner', item: 'requirements.bookings.recurring-clash',
+  factor: 'impact', from: 'high', to: 'medium', why: 'recurring bookings are rare at this stakes level',
+  level: { from: 'review', to: 'maybe' },
+});
+
+test('correction lines match the design example exactly', () => {
+  assert.equal(JSON.stringify(correction()),
+    '{"date":"2026-12-05","scope":"room-booking","skill":"solution-planner","item":"requirements.bookings.recurring-clash","kind":"correction","factor":"impact","from":"high","to":"medium","why":"recurring bookings are rare at this stakes level","level":{"from":"review","to":"maybe"}}');
+  assert.deepEqual(validateEntry(correction()), []);
+});
+
+test('agent uncertainty cannot be corrected', () => {
+  assert.match(validateEntry({ ...correction(), factor: 'uncertainty' }).join(), /factor must be one of/);
+});
+
+test('a miss must be below Review and name its source', () => {
+  const miss = missEntry({ date: '2026-12-06', scope: 'room-booking', skill: 'solution-planner', item: 'requirements.bookings.no-overlap', level: 'skip', source: 'acceptance', what: 'acceptance failed on this requirement' });
+  assert.deepEqual(validateEntry(miss), []);
+  assert.ok(validateEntry({ ...miss, level: 'review' }).length);
+  assert.ok(validateEntry({ ...miss, source: 'gut feeling' }).length);
+});
+
+test('item must be a reference, not prose', () => {
+  assert.ok(validateEntry({ ...correction(), item: 'the booking thing' }).length);
+});
+
+test('appendEntries writes nothing if any entry is bad', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rater-'));
+  const file = join(dir, 'r', 'calibration.jsonl');
+  assert.throws(() => appendEntries(file, [correction(), { ...correction(), to: 'high' }]));
+  assert.equal(existsSync(file), false);
+  appendEntries(file, [correction(), correction()]);
+  const { entries, bad } = readLog(file);
+  assert.equal(entries.length, 2);
+  assert.deepEqual(bad, []);
+  assert.deepEqual(summarize(entries).corrections, { 'impact high -> medium': 2 });
+});
+
+test('logPath refuses without a reviewers root and reviewer', () => {
+  assert.throws(() => logPath({ reviewersRoot: '', reviewer: '' }));
+  assert.equal(logPath({ reviewersRoot: 'root', reviewer: 'clara' }), join('root', 'clara', 'calibration.jsonl'));
+});

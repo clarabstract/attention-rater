@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Fills in each item's level, route and step in a ratings file from its
+// factors, using the rule in rule.mjs, and checks the file while it's there.
+//
+// The rater agent judges the four factors; this script, not the agent, turns
+// them into levels, so the arithmetic is the same everywhere.
+//
+//   node apply-rule.mjs <ratings.json> [--check]
+//
+// --check: change nothing; exit 1 if any stored level disagrees with the rule
+// or the file breaks the format. Format: references/ratings-format.md.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
+
+export const ORIGINS = ['told', 'built-on', 'own', 'from-solution', 'specialist'];
+const WHY_MAX = 200;
+
+// Reasons are one line each and never carry case text. This can't prove the
+// second, but it catches the usual ways case text leaks in.
+export function whyProblems(why) {
+  const problems = [];
+  if (typeof why !== 'string' || why.trim() === '') return ['missing'];
+  if (/[\r\n]/.test(why)) problems.push('more than one line');
+  if (why.length > WHY_MAX) problems.push(`longer than ${WHY_MAX} characters`);
+  if (/\bGiven\b.*\b(When|Then)\b/.test(why)) problems.push('reads like a test case (Given ... When/Then)');
+  if (/\b(Scenario|Examples):/.test(why)) problems.push('mentions a Gherkin scenario');
+  return problems;
+}
+
+export function checkItem(ref, item) {
+  const errors = [];
+  const f = item?.factors;
+  if (!f || typeof f !== 'object') return [`${ref}: no factors`];
+  for (const name of FACTORS) {
+    const factor = f[name];
+    if (!factor || typeof factor !== 'object') { errors.push(`${ref}: factor ${name} missing`); continue; }
+    const allowed = name === 'decided' ? DECIDED_VALUES : SCALE_VALUES;
+    if (!allowed.includes(factor.value)) errors.push(`${ref}: ${name} value must be one of ${allowed.join(' / ')}`);
+    for (const p of whyProblems(factor.why)) errors.push(`${ref}: ${name} reason ${p}`);
+  }
+  const d = f.decided;
+  if (d && typeof d === 'object') {
+    if (!ORIGINS.includes(d.origin)) errors.push(`${ref}: decided origin must be one of ${ORIGINS.join(' / ')}`);
+    if (d.value === 'yes' && d.origin === 'own') errors.push(`${ref}: decided is yes but origin is own`);
+    if (d.value === 'no' && d.origin !== 'own') errors.push(`${ref}: decided is no but origin is ${d.origin} (use partly if the agent added to it)`);
+  }
+  if (item.specialist !== undefined && item.specialist !== null && (typeof item.specialist !== 'string' || !item.specialist)) {
+    errors.push(`${ref}: specialist must be a name or null`);
+  }
+  return errors;
+}
+
+export function applyRule(doc) {
+  const errors = [];
+  const changed = [];
+  if (!doc || typeof doc !== 'object' || !doc.items || typeof doc.items !== 'object') {
+    return { errors: ['file has no items object'], changed };
+  }
+  for (const key of ['reviewer', 'skill', 'scope']) {
+    if (typeof doc[key] !== 'string' || !doc[key]) errors.push(`top-level ${key} missing`);
+  }
+  for (const [ref, item] of Object.entries(doc.items)) {
+    const itemErrors = checkItem(ref, item);
+    errors.push(...itemErrors);
+    if (itemErrors.length) continue;
+    const r = rate(item.factors, { specialist: item.specialist ?? null });
+    if (item.level !== r.level || item.route !== r.route || item.step !== r.step) {
+      changed.push({ ref, from: item.level ?? null, to: r.level });
+      item.level = r.level;
+      item.route = r.route;
+      item.step = r.step;
+    }
+  }
+  return { errors, changed };
+}
+
+function main(argv) {
+  const args = argv.filter((a) => a !== '--check');
+  const checkOnly = args.length !== argv.length;
+  if (args.length !== 1) {
+    console.error('usage: node apply-rule.mjs <ratings.json> [--check]');
+    return 2;
+  }
+  const file = args[0];
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+  const { errors, changed } = applyRule(doc);
+  for (const e of errors) console.error(`error: ${e}`);
+  if (checkOnly) {
+    for (const c of changed) console.error(`stale: ${c.ref} is ${c.from}, the rule gives ${c.to}`);
+    return errors.length || changed.length ? 1 : 0;
+  }
+  if (errors.length) return 1;
+  writeFileSync(file, JSON.stringify(doc, null, 2) + '\n');
+  const counts = { review: 0, maybe: 0, skip: 0 };
+  for (const item of Object.values(doc.items)) counts[item.level]++;
+  const routed = Object.values(doc.items).filter((i) => i.route !== 'reviewer').length;
+  console.log(`${counts.review} review, ${counts.maybe} maybe, ${counts.skip} skip` + (routed ? `; ${routed} routed to a specialist` : ''));
+  return 0;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  process.exitCode = main(process.argv.slice(2));
+}

@@ -1,0 +1,10 @@
+{
+  "name": "attention-rater-scripts",
+  "private": true,
+  "type": "module",
+  "description": "The attention rule, a ratings checker and a calibration log writer",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
