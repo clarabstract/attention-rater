@@ -1,8 +1,8 @@
 # Open items in v0
 
-What v0 picked where the design left something open, and what still needs Clara. Written 2026-12-04. Each default is easy to change.
+What v0 picked where the design left something open, and what still needs Clara. Written 2026-12-04. Clara agreed to all six defaults below on 2026-12-04.
 
-## Defaults picked (say if any is wrong)
+## Defaults picked (agreed 2026-12-04)
 
 1. **Where ratings are written:** `review/attention.json` in the folder under review, its own file rather than `level` in presentation.yaml, as the design proposed. JSON so the scripts need no YAML library. Recommendation: keep it. Changing to YAML later costs one dependency.
 
