@@ -34,6 +34,9 @@ Checked top to bottom. The first step that applies wins.
 - Anything the agent added on top of a decision (origin `built-on`) is rated as new, from step 2 down. Only the added part counts.
 - There's no cap on how many items are Review. A cap would hide things the agent genuinely doesn't know.
 - Skip is the default. Most items should be Skip: the goal is the smallest review surface that still catches what matters.
+- **Skip doesn't wait.** Skip items go ahead without the reviewer. If every item is Skip, nothing waits for them.
+- **Earlier decisions count.** Step 1 covers decisions the person made in an earlier plan or spec too, as long as the provenance record quotes them. An exact match is Skip; it isn't asked again.
+- **Provisional defaults.** When the reviewer is away, an item rated low impact and low agent uncertainty can go ahead on the agent's proposal, recorded as `own` and marked provisional. Overruling it later costs rework on whatever was built on it, so this never applies to anything rated higher.
 - Security: the mechanism half of a security item still routes to the security specialist as the reviewer profile says. The policy and usability half (who may do what, how it feels to the user) is rated by this rule like anything else.
 
 The rule was derived from Clara rating 15 example items. It fits all 15, but it was written to fit them, so the calibration log is what really tests it.
