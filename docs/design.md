@@ -62,6 +62,8 @@ Change from today: `normal` stops being the default for "everything else". The r
 
 The rater itself never reads chat. Only the writing skill searches its own transcript, and only for this one case.
 
+As built (review-viewer v0.5.0): the search is a question of kind `find-decision` on the item, answered like any question; the review-viewer's wake script forks the planning session for it, or gives a new read-only session the session's transcript to search, and never sends it to the warm answerer. The `told` entry is written by the review server when the reviewer confirms, not by an agent.
+
 ## Provenance record
 
 Every skill that writes reviewable items records each item's origin when it writes the item. Nobody reconstructs it later from chat logs.
