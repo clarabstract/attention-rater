@@ -55,6 +55,19 @@ test('a specialist decision recorded as decided skips the item', () => {
   assert.equal(rate({ decided: 'yes', uncertainty: 'high', impact: 'high', leverage: 'low' }).level, 'skip');
 });
 
+test('a specialist that decides alone takes an item off the reviewer, policy half included', () => {
+  // Routed first; then its decision covers the whole item (SKILL.md, "Specialist review").
+  const factors = { uncertainty: 'medium', impact: 'high', leverage: 'low' };
+  assert.equal(rate({ ...factors, decided: 'no' }, { specialist: 'security' }).route, 'specialist:security');
+  assert.deepEqual(rate({ ...factors, decided: 'yes' }), { level: 'skip', route: 'reviewer', step: 1 });
+});
+
+test('a specialist that conflicts with the reviewer\'s own decision brings the item back', () => {
+  // The rater judges it partly decided, with high uncertainty.
+  assert.deepEqual(rate({ decided: 'partly', uncertainty: 'high', impact: 'high', leverage: 'low' }, { specialist: 'security', specialistCantDecide: true }),
+    { level: 'review', route: 'reviewer', step: 2 });
+});
+
 test('low uncertainty, high impact, medium reviewer leverage is Skip', () => {
   assert.equal(rate({ decided: 'no', uncertainty: 'low', impact: 'high', leverage: 'medium' }).level, 'skip');
 });

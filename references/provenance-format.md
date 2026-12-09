@@ -24,7 +24,7 @@ YAML, one entry per item.
 | `built-on` | The agent extended a decision | `on`: the key of the entry it builds on. `added`: what the agent added, in one line |
 | `own` | The agent decided alone | nothing more |
 | `from-solution` | (spec-component only) It follows from the plan's slices alone | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
-| `specialist` | A specialist decided it (**proposed**, see below) | `specialist`: the name from the reviewer profile. `decision`: one line. `date` |
+| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line. `why`: one line. `checked`: a list of what it looked at. `date` |
 
 ```yaml
 requirements.bookings.no-overlap:
@@ -45,17 +45,25 @@ A `told` entry can also come from the review page: when the reviewer corrects "a
 
 `from-solution` cites requirement keys only, never statement text or cases. Keys are allowed across the plan/package line.
 
-## Proposed: `specialist`
+## Specialist
 
-Not agreed yet (see the design's Open section). The default here is easy to change: an entry like
+The reviewer's way to audit a decision they weren't asked about, so it says why and what was checked:
 
 ```yaml
 requirements.access.session-expiry:
   origin: specialist
   specialist: security
   decision: sessions expire after 12 hours idle, refresh tokens rotate
+  why: shared machines make a longer session the likeliest way in
+  checked:
+    - requirements.access.session-expiry
+    - solution-spec.components.account-service
   date: 2026-12-06
 ```
+
+`decision`, `why` and `checked` never hold case text. `checked` lists references, or `path:line` inside the folder.
+
+It replaces the item's entry, except a `told` one: a specialist never overrules the reviewer. A `told` entry keeps its quote and gets a `specialist-review` block with `outcome: agrees` (and `why`, `checked` and `date`), or `cant-decide` as below when the specialist disagrees.
 
 The rater judges the specialist's decision for uncertainty the same way it judges a writing agent.
 

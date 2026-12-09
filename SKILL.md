@@ -33,7 +33,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
 ## Flow
 
-1. **Read the reviewer's profile.** Note what's always theirs, their specialties, and the specialists and their areas.
+1. **Read the reviewer's profile.** Note what's always theirs, their specialties, and the specialists, their areas and which of them [decide alone](#specialist-review).
 
 2. **Read the calibration log.** `node scripts/calibration-log.mjs summary --reviewers-root <root> --reviewer <name>` gives counts by factor and direction, then read the most recent entries. Format: [references/calibration-log-format.md](references/calibration-log-format.md). Use it to correct your judgement: if this reviewer keeps lowering impact on UI copy, rate UI copy lower; if misses keep coming from items rated Skip for low uncertainty, look harder for uncertainty. Silence means past ratings were right. The log adjusts your factor judgements, never the rule. If a pattern says the rule itself is wrong, say so in your report.
 
@@ -45,16 +45,17 @@ You are not the agent that wrote the items, and you don't take its word for anyt
      - `told`: compare the item with the quote. **Yes** only if the item goes no further than the quote. If it adds anything, it's **partly**, whatever the record says, and you rate only the added part below.
      - `built-on`: **partly.** Rate what the record says the agent added, and check the item doesn't add more than that.
      - `from-solution` (spec-component): look up the cited requirement keys. Yes if the item only restates them, partly if it adds anything, such as values the requirements don't give.
-     - `specialist`: a specialist decided it. Yes or partly as for `told`. The policy and usability half of a specialist item is never covered by a specialist decision.
+     - `specialist`: a specialist decided it. Yes or partly as for `told`. A specialist that [decides alone](#specialist-review) covers the whole item, policy half included. Any other specialist's decision never covers the policy and usability half.
+     - Any origin with a `specialist-review` block saying `cant-decide`: never yes. The open point is the undecided part, so it's at least partly.
      - `own`, or no entry: **no.** List items with no entry in your report; the caller's record is incomplete.
 
    - **Agent uncertainty** (high / medium / low): does the agent actually know what to do here? Signs of uncertainty: no source for the choice, a guess stated as fact, a reasonable alternative nobody mentioned, wording that hedges, a choice that contradicts something else in the plan. High means it doesn't know, and someone has to decide. For a partly-decided item, judge only the added part.
 
    - **Impact if wrong** (high / medium / low): how costly or hard to undo a mistake would be, at these stakes. Hard to undo (data shape, public contracts, page structure other things build on) pushes it up. Easy to change later (a label, copy) pushes it down.
 
-   - **Reviewer leverage** (high / medium / low): how much this reviewer's review adds. Functionality, usability and product design are always theirs: **high** for any item that decides them, including the policy half of security items (who may see or do what). Their specialties raise it. Outside both, it's low. A specialty never makes a trivial item worth a look; that's what impact is for. Always write "reviewer leverage" in full, never just "leverage".
+   - **Reviewer leverage** (high / medium / low): how much this reviewer's review adds. Functionality, usability and product design are always theirs: **high** for any item that decides them, including the policy half of security items (who may see or do what), unless a specialist that decides alone covers the item: then it's **low**, apart from what that specialist couldn't decide. Their specialties raise it. Outside both, it's low. A specialty never makes a trivial item worth a look; that's what impact is for. Always write "reviewer leverage" in full, never just "leverage".
 
-   - **Specialist:** if the profile names a specialist whose area covers the item, or its mechanism half (for example security mechanisms), set `specialist` to that specialist's name as the profile gives it, in lowercase kebab-case (`security`, `test-adequacy`). Also set it when agent uncertainty is high and a specialist's area fits the item better than the reviewer's specialties. Otherwise null. If the provenance entry has a `specialist-review` block with `outcome: cant-decide`, keep `specialist` set and copy the block into the item as `specialistReview`; the item then goes back to the reviewer. Judge agent uncertainty as high: if a specialist couldn't decide, the agent didn't know either.
+   - **Specialist:** if the profile names a specialist whose area covers the item, or its mechanism half (for example security mechanisms), set `specialist` to that specialist's name as the profile gives it, in lowercase kebab-case (`security`, `test-adequacy`). Also set it when agent uncertainty is high and a specialist's area fits the item better than the reviewer's specialties. Otherwise null. Null too once the specialist has decided (origin `specialist`) or agreed with the reviewer's decision (a `specialist-review` block with `outcome: agrees`). If the provenance entry has a `specialist-review` block with `outcome: cant-decide`, keep `specialist` set and copy the block into the item as `specialistReview`; the item then goes back to the reviewer. Judge agent uncertainty as high: if a specialist couldn't decide, the agent didn't know either.
 
    Write every reason as one line under 200 characters about the item, not a retelling of it. Good: "No source for the 3-retry limit and backoff wasn't mentioned". Bad: anything that copies a case, an example or test data.
 
@@ -67,11 +68,31 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 You don't apply it, but you should know what your factors do. Checked top to bottom, first match wins:
 
 1. Already decided, yes: **Skip.**
-2. Agent uncertainty high: **Review**. If a specialist fits, it goes to the specialist first; the reviewer gets it if the specialist can't decide, and keeps the policy and usability half.
+2. Agent uncertainty high: **Review**. If a specialist fits, it goes to the specialist first; the reviewer gets it if the specialist can't decide, and keeps the policy and usability half unless the specialist decides alone.
 3. Agent uncertainty medium: **Review** if reviewer leverage is high, otherwise **Maybe**.
 4. Agent uncertainty low: **Review** if impact and reviewer leverage are both high, **Maybe** if impact is medium and reviewer leverage high, otherwise **Skip**.
 
 A specialist named on an item routes it to that specialist whatever the level. There's no cap on Review items: a cap would hide what the agent genuinely doesn't know. If more than about one in five items come out Review, say so in your report: it usually means the writer should have asked more questions first.
+
+## Specialist review
+
+For the calling skill, which runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**. If it doesn't say, the answer is no.
+
+**A specialist that decides alone is the review.** Nothing waits for the reviewer:
+
+- Start it as soon as items are routed to it, as an independent agent that didn't write them. Don't ask the reviewer about a routed item, or present it as theirs to decide, while the specialist is looking.
+- It decides the whole item, policy half included (who may see or do what). Not being sure isn't a reason to hand an item back: it takes the safer option, and between equally safe ones the easier to undo.
+- The writing agent changes the item to match the decision and carries on.
+- The caller records the decision, the reasons and what was checked in the provenance record ([the `specialist` origin](references/provenance-format.md#specialist)), so the reviewer can audit it later. The reviewer gets one line saying how many items were decided and where the record is.
+
+It hands an item back (`cant-decide`) in two cases only:
+
+1. **A product or policy choice its area doesn't settle:** every option is sound as far as the specialist is concerned, and they differ in what people get.
+2. **A hard conflict it can't resolve:** with something the reviewer decided, or between requirements that can't both hold. It never overrules the reviewer's own decision.
+
+Only that item waits for the reviewer. Everything that doesn't depend on it carries on.
+
+**Any other specialist** decides only its own half: the policy and usability half still goes to the reviewer.
 
 ## After the review
 

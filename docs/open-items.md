@@ -23,5 +23,5 @@ What v0 picked where the design left something open, and what still needs Clara.
 
 ## Still needs a decision
 
-- **The policy half of a split item.** The rule rates one level per item. When an item has a mechanism half (to a specialist) and a policy half (to the reviewer), v0 gives one item one level and one route, and leaves it to reviewer leverage to reflect the policy half. If you'd rather the writing skill split such items into two, that's a change for the planner and spec-component, not this skill.
+- **The policy half of a split item.** The rule rates one level per item. When an item has a mechanism half (to a specialist) and a policy half (to the reviewer), v0 gives one item one level and one route, and leaves it to reviewer leverage to reflect the policy half. For a specialist the profile marks as deciding alone this is settled (2026-12-09): it decides both halves. For the others, if you'd rather the writing skill split such items into two, that's a change for the planner and spec-component, not this skill.
 - **Code.** Where the provenance record for code lives isn't decided; nothing in v0 handles code.

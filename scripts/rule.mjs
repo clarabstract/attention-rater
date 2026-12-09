@@ -61,7 +61,7 @@ export function rate(factors, { specialist = null, specialistCantDecide = false 
   // 2. The agent doesn't know what to do: someone has to decide. If a
   //    specialist fits, it goes there first (route); the reviewer is where it
   //    ends up if the specialist can't decide, and keeps the policy and
-  //    usability half regardless.
+  //    usability half unless the profile says the specialist decides alone.
   if (uncertainty === 'high') return { level: 'review', route, step: 2 };
 
   // 3. Medium uncertainty.
