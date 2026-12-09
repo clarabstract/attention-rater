@@ -4,7 +4,7 @@ What the rater writes, and what the review viewer's adapter reads to draw the le
 
 **Proposed** location and format, not agreed yet: `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the scripts need no YAML library. Both choices are easy to change: the path is a rater input, and the shape maps one-to-one onto YAML.
 
-It replaces the `attention` list and note `level`s in the planner's `presentation.yaml` once the planner is wired up, because the popup needs every factor's value and reason.
+The planner's notes are rated here too, keyed `notes.<key>`. It replaces item and note levels in the planner's `presentation.yaml`, because the popup needs every factor's value and reason.
 
 ## Shape
 

@@ -6,7 +6,7 @@ Every skill that writes reviewable items records each item's origin **when it wr
 
 | Writer | File | Keyed by |
 | --- | --- | --- |
-| solution-planner | `review/provenance.yaml` in the solution folder | the item's reference from `spec/`, such as `requirements.bookings.no-overlap` or `solution-spec.components.booking-store` |
+| solution-planner | `review/provenance.yaml` in the solution folder | the item's reference from `spec/`, such as `requirements.bookings.no-overlap` or `solution-spec.components.booking-store`; a note in the presentation is `notes.<key>` |
 | spec-component | `review/provenance.yaml` at the package root | export name for a library; entity or operation path for a service |
 | code (later) | not decided | |
 
