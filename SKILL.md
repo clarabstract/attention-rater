@@ -94,8 +94,8 @@ Only that item waits for the reviewer. Everything that doesn't depend on it carr
 
 **What a specialist may read.** Its decisions shape what gets built, so it never sees holdout test cases:
 
-- The plan's spec and the requirement statements, from the statement script rather than `spec/requirements/`; or the package's `spec/` and code.
-- In `review/`, only `review/attention.json`, for the ratings and the reviewer's own decisions. Not the answers, questions, saved page, server files, provenance record, presentation or findings.
+- The plan's spec and the requirement statements, from the statement script rather than `spec/requirements/` (nor `acceptance/`); or the package's `spec/` and code.
+- From `review/`, only `attention.json`, for the ratings and the reviewer's own decisions. The caller hands it a copy, kept outside the folder under review, so it never opens `review/`. Not the answers, questions, saved page, server files, provenance record, presentation or findings.
 - Anything else it needs, such as a finding it has to judge, the caller passes to it in the brief, after checking it holds no case text.
 
 The caller puts these limits in its brief, with the exact paths. If it sees a case anyway, it stops and says so, and its decision isn't used. The one exception is a specialist whose area is the test cases themselves: it reads them, never decides alone, and reports only to the reviewer.
