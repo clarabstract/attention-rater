@@ -92,7 +92,7 @@ It hands an item back (`cant-decide`) in two cases only:
 
 Only that item waits for the reviewer. Everything that doesn't depend on it carries on.
 
-**The review bundle.** A specialist's decisions shape what gets built, so it never sees holdout test cases. It isn't pointed at a solution or package folder at all. It gets a bundle: a folder of copies, holding only
+**The review bundle.** A specialist's decisions shape what gets built, so it never sees holdout test cases. It's barred from the solution and package folders entirely, `review/` and `spec/requirements/` included, with no exception for any file. It gets a bundle: a folder of copies, holding only
 
 - for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as the statement script prints them
 - for a package: `spec/` and the code, without `review/` or `findings/`
