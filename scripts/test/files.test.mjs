@@ -115,3 +115,12 @@ test('specialistReview cant-decide routes back to the reviewer and is checked', 
   item.specialist = null;
   assert.match(applyRule(doc).errors.join('\n'), /without a specialist/);
 });
+
+test('a quote that reads like case text is refused, since specialists read the ratings file', () => {
+  const doc = example();
+  const item = Object.values(doc.items)[0];
+  item.factors.decided = { value: 'yes', origin: 'told', quote: 'Given a booked room When it is booked again Then refuse', why: 'x' };
+  assert.match(applyRule(doc).errors.join('\n'), /decided quote reads like a test case/);
+  item.factors.decided.quote = 'no double booking';
+  assert.deepEqual(applyRule(doc).errors, []);
+});

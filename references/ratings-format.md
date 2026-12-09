@@ -33,7 +33,7 @@ Each item:
 | `route` | apply-rule | `reviewer` or `specialist:<name>` |
 | `step` | apply-rule | Which rule step decided the level, 1 to 4 |
 
-Every `why` is one line, under 200 characters, with no case content. `apply-rule.mjs` refuses reasons that break this in the obvious ways.
+Every `why` is one line, under 200 characters, with no case content, and neither does any other field: the file is read by specialists who mustn't see cases. `apply-rule.mjs` refuses reasons and quotes that break this in the obvious ways.
 
 This matches the `Attention` shape in the review viewer design: `level`, `route`, and `factors` with `decided`, `uncertainty`, `impact` and `leverage`, each `{ value, why }`, plus `origin` and `quote` on `decided`.
 

@@ -69,7 +69,7 @@ The rater judges the specialist's decision for uncertainty the same way it judge
 
 ## Specialist couldn't decide
 
-A specialist that looked and couldn't decide adds a `specialist-review` block to the item's existing entry. The origin doesn't change, because nobody decided anything.
+When a specialist looked and couldn't decide, the caller adds a `specialist-review` block to the item's existing entry. The origin doesn't change, because nobody decided anything.
 
 ```yaml
 requirements.access.session-expiry:

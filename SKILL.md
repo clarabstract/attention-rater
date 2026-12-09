@@ -18,7 +18,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 - **Never read chat or session transcripts.** What the person decided reaches you only through the provenance record.
 - **Judge agent uncertainty yourself.** Agents are more often wrongly confident than openly unsure, so look for the signs actively (below). A writer saying it's confident is not evidence.
 - **Read only what the calling skill hands you.** A package-side caller (spec-component) gives you a package folder: never read outside it. A plan-side caller may give you requirement files with test cases in them.
-- **Never quote case content** (Given/When/Then steps, examples, test data) in anything you write: not in reasons, not in your report. Name items by reference. The reasons end up on a page and in a log that other threads read.
+- **Never quote, paraphrase or mention case content** (Given/When/Then steps, examples, test data) in anything you write: not in reasons, not in your report. Name items by reference. The ratings file must never hold case text, because specialists and other threads that mustn't see cases read it. That covers copied fields too: if a `told` quote or a `specialist-review` reason carries a case detail, leave the detail out.
 
 ## What the caller gives you
 
@@ -83,7 +83,7 @@ For the calling skill, which runs it when items are routed to a specialist. The 
 - Start it as soon as items are routed to it, as an independent agent that didn't write them. Don't ask the reviewer about a routed item, or present it as theirs to decide, while the specialist is looking.
 - It decides the whole item, policy half included (who may see or do what). Not being sure isn't a reason to hand an item back: it takes the safer option, and between equally safe ones the easier to undo.
 - The writing agent changes the item to match the decision and carries on.
-- The caller records the decision, the reasons and what was checked in the provenance record ([the `specialist` origin](references/provenance-format.md#specialist)), so the reviewer can audit it later. The reviewer gets one line saying how many items were decided and where the record is.
+- It returns the decision, the reasons and what it checked, and writes no files. The caller records them in the provenance record ([the `specialist` origin](references/provenance-format.md#specialist)), so the reviewer can audit it later. The reviewer gets one line saying how many items were decided and where the record is.
 
 It hands an item back (`cant-decide`) in two cases only:
 
@@ -91,6 +91,14 @@ It hands an item back (`cant-decide`) in two cases only:
 2. **A hard conflict it can't resolve:** with something the reviewer decided, or between requirements that can't both hold. It never overrules the reviewer's own decision.
 
 Only that item waits for the reviewer. Everything that doesn't depend on it carries on.
+
+**What a specialist may read.** Its decisions shape what gets built, so it never sees holdout test cases:
+
+- The plan's spec and the requirement statements, from the statement script rather than `spec/requirements/`; or the package's `spec/` and code.
+- In `review/`, only `review/attention.json`, for the ratings and the reviewer's own decisions. Not the answers, questions, saved page, server files, provenance record, presentation or findings.
+- Anything else it needs, such as a finding it has to judge, the caller passes to it in the brief, after checking it holds no case text.
+
+The caller puts these limits in its brief, with the exact paths. If it sees a case anyway, it stops and says so, and its decision isn't used. The one exception is a specialist whose area is the test cases themselves: it reads them, never decides alone, and reports only to the reviewer.
 
 **Any other specialist** decides only its own half: the policy and usability half still goes to the reviewer.
 
