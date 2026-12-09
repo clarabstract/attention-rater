@@ -1,6 +1,6 @@
 # Attention rater skill
 
-> **Status:** written by an AI coding agent from an agreed design and not yet reviewed by a person. Not yet used by any other skill. See [AI-DECLARATION.md](AI-DECLARATION.md).
+> **Status:** written by an AI coding agent from an agreed design and not yet reviewed by a person. Used by solution-planner and spec-service. See [AI-DECLARATION.md](AI-DECLARATION.md).
 
 An agent skill that decides which items of a plan or component spec a named reviewer should look at. It rates each item on four factors (already decided, agent uncertainty, impact if wrong, reviewer leverage) and a fixed rule turns those into Review, Maybe or Skip. Skip is the default.
 
