@@ -1,6 +1,6 @@
 # Wiring it in
 
-What other skills and packages need before attention-rater is used. Written 2026-12-04. **Done the same day**, except where marked below: review-viewer v0.4.0 to v0.4.4 (level pill, factor popup, corrections, `calibrate`, the Detail control on the component page), solution-planner and spec-service read `review/attention.json` and pass the rule and log module to the page through `loadRater` (the `ATTENTION_RATER_DIR` environment variable, or the `attention-rater` folder beside the skill), and the skills' docs describe the provenance record, the rater run, specialist routing, calibration and misses.
+What other skills and packages need before attention-rater is used. Written 2026-12-04. **Done the same day**, except where marked below: review-viewer v0.4.0 to v0.4.4 (level pill, factor popup, corrections, `calibrate`, the Detail control on the component page), solution-planner and spec-component read `review/attention.json` and pass the rule and log module to the page through `loadRater` (the `ATTENTION_RATER_DIR` environment variable, or the `attention-rater` folder beside the skill), and the skills' docs describe the provenance record, the rater run, specialist routing, calibration and misses.
 
 Done 2026-12-08 in review-viewer v0.5.0 (unreviewed): the "already decided, find where I said it" flow (a `find-decision` question to the skill's answerer, a proposed quote the reviewer confirms or their own typed words, then a `told` entry written to the provenance record and `decided` corrected to yes) and reviewer settings on the page (who the review is for, saved in review-viewer's settings file; their profile, editable; their calibration log counts). Both were driven in headless Edge on a stub page. Not done: a real end-to-end run on a plan or package. Choices made while wiring: item-level entries in the planner's `attention` list are removed (line flags and notes' own levels stay); unrated items show at normal with no pill; the viewer gets the rule from the calling skill, not as a dependency, because this repo is private.
 
@@ -12,7 +12,7 @@ Done 2026-12-08 in review-viewer v0.5.0 (unreviewed): the "already decided, find
 4. **presentation-format.md, Attention section:** levels come from the ratings file, not the `attention` list. Skip becomes the default instead of normal, and the "roughly one in seven" guidance goes. Decide whether the `attention` list stays as a manual override or is removed; I'd remove it, since a hand-set level bypasses the rule and the log.
 5. **Applying answers:** when `answers.yaml` has `factors` corrections, log them with the viewer's `calibrate` command before removing the entries.
 
-## spec-component (the spec-service repo)
+## spec-component
 
 1. The provenance record is already in its draft SKILL.md. Nothing to change there.
 2. **Run the rater as a subagent** in step 6, with the package folder only. The rater must not read outside the package.
