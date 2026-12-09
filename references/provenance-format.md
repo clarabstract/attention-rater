@@ -61,7 +61,7 @@ requirements.access.session-expiry:
   date: 2026-12-06
 ```
 
-`decision`, `why` and `checked` never hold case text. `checked` lists references, or `path:line` inside the folder.
+`decision`, `why` and `checked` never hold case text. `checked` lists references, or `path:line` relative to the folder under review.
 
 It replaces the item's entry, except a `told` one: a specialist never overrules the reviewer. A `told` entry keeps its quote and gets a `specialist-review` block with `outcome: agrees` (and `why`, `checked` and `date`), or `cant-decide` as below when the specialist disagrees.
 

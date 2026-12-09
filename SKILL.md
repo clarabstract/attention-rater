@@ -76,7 +76,7 @@ A specialist named on an item routes it to that specialist whatever the level. T
 
 ## Specialist review
 
-For the calling skill, which runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**. If it doesn't say, the answer is no.
+For the orchestrator or the calling skill, whichever runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**. If it doesn't say, the answer is no.
 
 **A specialist that decides alone is the review.** Nothing waits for the reviewer:
 
@@ -92,13 +92,19 @@ It hands an item back (`cant-decide`) in two cases only:
 
 Only that item waits for the reviewer. Everything that doesn't depend on it carries on.
 
-**What a specialist may read.** Its decisions shape what gets built, so it never sees holdout test cases:
+**The review bundle.** A specialist's decisions shape what gets built, so it never sees holdout test cases. It isn't pointed at a solution or package folder at all. It gets a bundle: a folder of copies, holding only
 
-- The plan's spec and the requirement statements, from the statement script rather than `spec/requirements/` (nor `acceptance/`); or the package's `spec/` and code.
-- From `review/`, only `attention.json`, for the ratings and the reviewer's own decisions. The caller hands it a copy, kept outside the folder under review, so it never opens `review/`. Not the answers, questions, saved page, server files, provenance record, presentation or findings.
-- Anything else it needs, such as a finding it has to judge, the caller passes to it in the brief, after checking it holds no case text.
+- for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as the statement script prints them
+- for a package: `spec/` and the code, without `review/` or `findings/`
+- a copy of `review/attention.json`, for the ratings and the reviewer's own decisions. Nothing else from `review/`.
 
-The caller puts these limits in its brief, with the exact paths. If it sees a case anyway, it stops and says so, and its decision isn't used. The one exception is a specialist whose area is the test cases themselves: it reads them, never decides alone, and reports only to the reviewer.
+The brief names the items to decide, and carries any finding to judge and any decision of the reviewer's the bundle doesn't show, both checked for case text. It gives no path but the bundle's.
+
+An orchestrator, if there is one, has the bundle made and starts the specialist; otherwise the calling skill does both, with the bundle in a temporary folder. Copy by command, never by retyping, and delete the bundle once the decision is recorded.
+
+**This is an instruction, not isolation.** A specialist with a shell can still reach other folders. Only a boundary in the operating system, such as an account that can't open the solutions, would stop it. If it sees a case anyway, it stops and says so, and its decision isn't used.
+
+The one exception is a specialist whose area is the test cases themselves: it works in the solution folder, never decides alone, and reports only to the reviewer.
 
 **Any other specialist** decides only its own half: the policy and usability half still goes to the reviewer.
 
