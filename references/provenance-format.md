@@ -67,6 +67,23 @@ It replaces the item's entry, except a `told` one: a specialist never overrules 
 
 The rater judges the specialist's decision for uncertainty the same way it judges a writing agent.
 
+## Specialist decided, not approved yet
+
+A specialist's decision is normally recorded as above at once, and one that decides alone needs nobody's approval. When something does hold it for the reviewer (they asked to approve it, or a permission check refused the edit that records it), don't leave the record silent: the review page would say the specialist hasn't reviewed the item. Add a `specialist-review` block to the item's existing entry. The origin, and so the item's rating, doesn't change.
+
+```yaml
+requirements.access.session-expiry:
+  origin: own
+  specialist-review:
+    specialist: security
+    outcome: needs-approval
+    decision: sessions expire after 12 hours idle, refresh tokens rotate
+    why: shared machines make a longer session the likeliest way in
+    date: 2026-12-06
+```
+
+Once the reviewer approves, replace the entry with a `specialist` one and have the item rated again.
+
 ## Specialist couldn't decide
 
 When a specialist looked and couldn't decide, the caller adds a `specialist-review` block to the item's existing entry. The origin doesn't change, because nobody decided anything.
@@ -81,4 +98,4 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show "the specialist looked and couldn't decide" instead of "waiting for the specialist". If the specialist later decides, replace the entry with a `specialist` one.
+`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show that the specialist reviewed it and couldn't decide, instead of that it hasn't reviewed it yet. The page reads this file, so it shows as soon as the block is written. If the specialist later decides, replace the entry with a `specialist` one.
