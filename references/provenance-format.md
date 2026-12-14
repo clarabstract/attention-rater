@@ -43,6 +43,25 @@ solution-spec.components.booking-store:
 
 A `told` entry can also come from the review page: when the reviewer corrects "already decided" to yes and confirms a quote the writing skill found, or types where they decided it. The page's adapter writes that entry, not an agent.
 
+The page never drops a decision already on record when it writes that entry. If the item had a `specialist` entry, the specialist's fields move into a `specialist-review` block on the told entry, with `outcome: decided`:
+
+```yaml
+requirements.access.session-expiry:
+  origin: told
+  quote: "12 hours idle is fine"
+  date: 2026-12-14
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: sessions expire after 12 hours idle, refresh tokens rotate
+    why: shared machines make a longer session the likeliest way in
+    checked:
+      - requirements.access.session-expiry
+    date: 2026-12-06
+```
+
+`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree. A `needs-approval` or `agrees` block stays as it was. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
+
 `from-solution` cites requirement keys only, never statement text or cases. Keys are allowed across the plan/package line.
 
 ## Specialist
