@@ -26,7 +26,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 | --- | --- |
 | Items | The item references to rate, in the caller's reference scheme, such as `requirements.bookings.no-overlap` or `solution-spec.components.billing-service`, and where to read each one |
 | Provenance record | The caller's record of each item's origin. Format: [references/provenance-format.md](references/provenance-format.md) |
-| Stakes | What happens if the thing goes wrong (the plan's `stakes`, or the slice's). Impact is judged at these stakes |
+| Stakes | What happens if the thing goes wrong (the plan's `stakes`, or for a package the one in each slice's `plan-context.yaml`, or in `spec/solution-spec.yaml` in an older slice). A package's ratings are committed, perhaps in a public repository, and `plan-context.yaml` isn't, so a `why` there says how high the stakes are and never repeats what the plan says. Impact is judged at these stakes |
 | Reviewer | A reviewers root and a reviewer name. Their folder holds `profile.md` and `calibration.jsonl`. Flags `--reviewers-root` / `--reviewer`, or `REVIEWERS_ROOT` / `REVIEWER`. There is no default: if you weren't given them, stop and say so |
 | Output | Where to write the ratings file. Default: `review/attention.json` in the folder under review. Format: [references/ratings-format.md](references/ratings-format.md). You write it and don't commit it: the calling skill commits it with the provenance record |
 | Previous ratings | Optional. The last ratings file, when re-rating after a change. Items whose text and provenance didn't change keep their factors |
