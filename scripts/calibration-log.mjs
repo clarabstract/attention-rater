@@ -29,6 +29,10 @@ export const CORRECTABLE = ['decided', 'impact', 'leverage'];
 export const MISS_SOURCES = ['acceptance', 'finding', 'bug'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const REF = /^[A-Za-z0-9_.:\/-]+$/;
+// An item of a script's or a skill's contract is keyed `<section>.<name>`, and the
+// name is as the contract writes it: `arguments-and-options.--format <name>`,
+// `writes.nothing else`. Only under those sections, so prose is still refused.
+const CONTRACT_ITEM = /^(arguments-and-options|arguments|environment|reads|writes|exit-codes|outputs|calls|promises)\.[^\r\n]{1,120}$/;
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -43,7 +47,7 @@ function common(errors, e) {
   need(errors, 'date', e.date, (v) => DATE.test(v), 'must be YYYY-MM-DD');
   need(errors, 'scope', e.scope, (v) => REF.test(v), 'must be a solution or package name');
   need(errors, 'skill', e.skill, (v) => REF.test(v), 'must be a skill name');
-  need(errors, 'item', e.item, (v) => REF.test(v), 'must be an item reference, not text');
+  need(errors, 'item', e.item, (v) => REF.test(v) || CONTRACT_ITEM.test(v), 'must be an item reference, not text');
 }
 
 export function validateEntry(e) {

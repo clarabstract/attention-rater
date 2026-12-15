@@ -21,7 +21,7 @@ The reviewer changed a factor on the review page. Logged when the calling skill 
 | `date` | YYYY-MM-DD |
 | `scope` | The solution or package name |
 | `skill` | The skill whose item it is |
-| `item` | The item reference |
+| `item` | The item reference, as in the ratings file. One from a script's or a skill's contract can hold spaces and brackets, such as `arguments-and-options.--format <name>` |
 | `kind` | `correction` |
 | `factor` | `decided`, `impact` or `leverage`. Agent uncertainty can't be corrected: it describes the agent's position |
 | `from`, `to` | The values: yes / partly / no for `decided`, high / medium / low otherwise |
