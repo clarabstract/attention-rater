@@ -129,4 +129,5 @@ test('calibration log: items of a script or skill contract, whose names hold spa
   const entry = (item) => correctionEntry({ date: '2026-12-14', scope: 'pkg', skill: 'spec-component', item, factor: 'impact', from: 'low', to: 'high', why: 'Others rely on it', level: { from: 'skip', to: 'maybe' } });
   for (const item of ['arguments-and-options.--format <name>', 'writes.nothing else', 'exit-codes.0', 'promises.asks-first']) assert.deepEqual(validateEntry(entry(item)), []);
   for (const item of ['Given a booking that clashes', 'requirements.bookings.a room is held', 'writes.one\ntwo']) assert.match(validateEntry(entry(item)).join(), /item reference/);
+  assert.match(validateEntry({ ...entry('writes.nothing else'), skill: 'solution-planner' }).join(), /item reference/);
 });
