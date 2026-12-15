@@ -2,6 +2,8 @@
 
 `<reviewers-root>/<reviewer>/calibration.jsonl`. One JSON object per line, append-only, read on every rater run. **Item references only, never case text.**
 
+The log and the reviewer's `profile.md` are records: nothing can rebuild them, and every rating depends on them. No skill commits them, because the reviewers root belongs to the reviewer and sits outside any plan or package. Keep it somewhere with history or a backup, such as a git repository of its own.
+
 Write it with [../scripts/calibration-log.mjs](../scripts/calibration-log.mjs), from the command line or as a library. It validates every line and fixes the key order, so lines read the same whoever writes them. The review viewer's `calibrate` command should import it rather than write lines itself.
 
 Silence means the rater was right. There are no "worth it" or "waste" entries and no overrides. The cost: a Review item the reviewer skipped without correcting anything leaves no trace.

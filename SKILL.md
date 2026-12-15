@@ -28,7 +28,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 | Provenance record | The caller's record of each item's origin. Format: [references/provenance-format.md](references/provenance-format.md) |
 | Stakes | What happens if the thing goes wrong (the plan's `stakes`, or the slice's). Impact is judged at these stakes |
 | Reviewer | A reviewers root and a reviewer name. Their folder holds `profile.md` and `calibration.jsonl`. Flags `--reviewers-root` / `--reviewer`, or `REVIEWERS_ROOT` / `REVIEWER`. There is no default: if you weren't given them, stop and say so |
-| Output | Where to write the ratings file. Default: `review/attention.json` in the folder under review. Format: [references/ratings-format.md](references/ratings-format.md) |
+| Output | Where to write the ratings file. Default: `review/attention.json` in the folder under review. Format: [references/ratings-format.md](references/ratings-format.md). You write it and don't commit it: the calling skill commits it with the provenance record |
 | Previous ratings | Optional. The last ratings file, when re-rating after a change. Items whose text and provenance didn't change keep their factors |
 
 ## Flow

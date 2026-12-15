@@ -12,6 +12,8 @@ Every skill that writes reviewable items records each item's origin **when it wr
 
 The planner's file is committed with the plan and kept after approval. It is never copied into a package: it's planner prose, and the slice copy takes only statements. The package's file is committed with the package spec.
 
+Committing is the job of the skill that writes the record, never of the review page or of the rater. Each calling skill has a `scripts/commit-records.mjs` that commits its review records (this record, the ratings file and, for a plan, the reviewer's answers) and nothing else. The skill runs it before a review starts and each time a review's answers are applied (the page writes a confirmed decision into the record as a `told` entry and leaves it uncommitted). On approval the skill commits the records together with the plan or contract.
+
 Remove an entry when its item is removed, so the file doesn't go stale.
 
 ## Entries
