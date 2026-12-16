@@ -8,7 +8,7 @@ Every skill that writes reviewable items records each item's origin **when it wr
 | --- | --- | --- |
 | solution-planner | `review/provenance.yaml` in the solution folder | the item's reference from `spec/`, such as `requirements.bookings.no-overlap` or `solution-spec.components.booking-store`; a note in the presentation is `notes.<key>` |
 | spec-component | `review/provenance.yaml` at the package root | export name for a library; entity or operation path for a service |
-| whoever applies a finding's decision in a package | the package's `review/provenance.yaml` | `finding:<id>`, the finding's id in `review/findings.yaml` (see [Findings](#findings)) |
+| whoever applies a finding's decision in a package | the package's `review/findings-provenance.yaml` while the finding is open, then its `review/provenance.yaml` | `finding:<id>`, the finding's id in `review/findings.yaml` (see [Findings](#findings)) |
 | code (later) | not decided | |
 
 The planner's file is committed with the plan and kept after approval. It is never copied into a package: it's planner prose, and the slice copy takes only statements. The package's file is committed with the package spec.
@@ -91,7 +91,7 @@ The rater judges the specialist's decision for uncertainty the same way it judge
 
 ## Findings
 
-A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`. Only a decision gets an entry: the person's words (`told`), the decision of a specialist that decides alone (`specialist`), or a `specialist-review` block on an `own` entry: `needs-approval` for any other specialist's decision, `cant-decide` when it handed the finding back. A finding with a `specialist` entry goes ahead without the reviewer, so never write one for a specialist that doesn't decide alone. The reviewer's profile is what says so (its Specialists table), and the page checks it there by `specialist`, the name in that table: any other name waits for the reviewer's approval. A finding nobody decided has none.
+A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`, in `review/findings-provenance.yaml`. Only a decision gets an entry: the person's words (`told`), the decision of a specialist that decides alone (`specialist`), or a `specialist-review` block on an `own` entry: `needs-approval` for any other specialist's decision, `cant-decide` when it handed the finding back. A finding with a `specialist` entry goes ahead without the reviewer, so never write one for a specialist that doesn't decide alone. The reviewer's profile is what says so (its Specialists table), and the page checks it there by `specialist`, the name in that table (with or without its "Specialist agent:"): any other name waits for the reviewer's approval. A finding nobody decided has none.
 
 ```yaml
 finding:confirm-cancelled:
@@ -105,7 +105,7 @@ finding:confirm-cancelled:
   of: IJX8knsL8cvgz1LW
 ```
 
-`of` is the sum of the finding's wording, as the `findings` command prints it (`[of IJX8knsL8cvgz1LW]`). An id can come back with other words, and a decision counts only for the words it was made on: an entry without `of`, or with another, counts for nothing. A `specialist-review` block's entry needs it too. `decision` says whether the finding is upheld and what to do, so whoever fixes it needs nothing else. Who decided, what and why goes here and nowhere else: never in the finding's outcome, which says only what changed. Have the finding rated again once it's recorded. Remove the entry once the finding is gone from the list. The entry stays out of git until the finding's outcome is fixed or moot, because it can show a weakness that's still there: spec-component's `commit-records.mjs` holds it back and says so, so commit the record with that.
+`of` is the sum of the finding's wording, as the `findings` command prints it (`[of IJX8knsL8cvgz1LW]`). An id can come back with other words, and a decision counts only for the words it was made on: an entry without `of`, or with another, counts for nothing, and the command and the page say so. A `specialist-review` block's entry needs it too. `decision` says whether the finding is upheld and what to do, so whoever fixes it needs nothing else. Who decided, what and why goes here and nowhere else: never in the finding's outcome, which says only what changed. Have the finding rated again once it's recorded. Remove the entry once the finding is gone from the list. `review/findings-provenance.yaml` is ignored by git, because it can show a weakness that's still there. Once the finding's outcome is fixed or moot, spec-component's `commit-records.mjs` moves the entry to `review/provenance.yaml` and commits it: never move it by hand.
 
 ## What made a plan change
 
