@@ -8,6 +8,7 @@ Every skill that writes reviewable items records each item's origin **when it wr
 | --- | --- | --- |
 | solution-planner | `review/provenance.yaml` in the solution folder | the item's reference from `spec/`, such as `requirements.bookings.no-overlap` or `solution-spec.components.booking-store`; a note in the presentation is `notes.<key>` |
 | spec-component | `review/provenance.yaml` at the package root | export name for a library; entity or operation path for a service |
+| whoever applies a finding's decision in a package | the package's `review/provenance.yaml` | `finding:<id>`, the finding's id in `review/findings.yaml` (see [Findings](#findings)) |
 | code (later) | not decided | |
 
 The planner's file is committed with the plan and kept after approval. It is never copied into a package: it's planner prose, and the slice copy takes only statements. The package's file is committed with the package spec.
@@ -87,6 +88,39 @@ requirements.access.session-expiry:
 It replaces the item's entry, except a `told` one: a specialist never overrules the reviewer. A `told` entry keeps its quote and gets a `specialist-review` block with `outcome: agrees` (and `why`, `checked` and `date`), or `cant-decide` as below when the specialist disagrees.
 
 The rater judges the specialist's decision for uncertainty the same way it judges a writing agent.
+
+## Findings
+
+A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`. Only a decision gets an entry: the person's words (`told`), a specialist's (`specialist`), or a `specialist-review` block on an `own` entry when it couldn't decide or needs approval. A finding nobody decided has none.
+
+```yaml
+finding:confirm-cancelled:
+  origin: specialist
+  specialist: security
+  decision: upheld; refuse to confirm a cancelled booking
+  why: a cancelled slot may already be someone else's
+  checked:
+    - src/operations/confirm-booking.ts:31
+  date: 2026-12-06
+```
+
+`decision` says whether the finding is upheld and what to do, so whoever fixes it needs nothing else. Who decided, what and why goes here and nowhere else: never in the finding's outcome, which says only what changed. Have the finding rated again once it's recorded. Remove the entry once the finding is gone from the list. In a repository others can read, don't commit an entry that shows a weakness before its fix is in.
+
+## What made a plan change
+
+When the planner changes an item because of a finding, the item's entry, whatever its origin, also says which:
+
+```yaml
+requirements.list.page-size:
+  origin: told
+  quote: "25 is fine"
+  date: 2026-12-06
+  because:
+    finding: page-size-default-unowned
+    package: graphql-command-runner
+```
+
+The finding itself is deleted once the plan is approved, so this is all that's left of it. A later change to the item for another reason replaces or removes it.
 
 ## Specialist decided, not approved yet
 

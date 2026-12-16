@@ -131,3 +131,20 @@ test('calibration log: items of a script or skill contract, whose names hold spa
   for (const item of ['Given a booking that clashes', 'requirements.bookings.a room is held', 'writes.one\ntwo']) assert.match(validateEntry(entry(item)).join(), /item reference/);
   assert.match(validateEntry({ ...entry('writes.nothing else'), skill: 'solution-planner' }).join(), /item reference/);
 });
+
+test('apply-rule --of ties the ratings to the file they were made from; --check says when it reads differently', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rater-'));
+  const file = join(dir, 'findings-attention.json');
+  const of = join(dir, 'findings.yaml');
+  const run = (...args) => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, ...args], { stdio: 'pipe' });
+  const [item] = Object.values(example().items);
+  writeFileSync(file, JSON.stringify({ ...example(), items: { 'finding:hold-then-plan': item } }));
+  writeFileSync(of, 'findings:\n  - id: hold-then-plan\n');
+  run('--of', of);
+  assert.match(JSON.parse(readFileSync(file, 'utf8')).of, /^[0-9a-f]{64}$/);
+  writeFileSync(of, 'findings:\r\n  - id: hold-then-plan\r\n');
+  run('--of', of, '--check');
+  writeFileSync(of, 'findings: []\n');
+  assert.throws(() => run('--of', of, '--check'), /weren't made from/);
+  assert.throws(() => run('--of'), /usage/);
+});

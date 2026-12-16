@@ -29,6 +29,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 | Stakes | What happens if the thing goes wrong (the plan's `stakes`, or for a package the one in each slice's `plan-context.yaml`, or in `spec/solution-spec.yaml` in an older slice). A package's ratings are committed, perhaps in a public repository, and `plan-context.yaml` isn't, so a `why` there says how high the stakes are and never repeats what the plan says. Impact is judged at these stakes |
 | Reviewer | A reviewers root and a reviewer name. Their folder holds `profile.md` and `calibration.jsonl`. Flags `--reviewers-root` / `--reviewer`, or `REVIEWERS_ROOT` / `REVIEWER`. There is no default: if you weren't given them, stop and say so |
 | Output | Where to write the ratings file. Default: `review/attention.json` in the folder under review. Format: [references/ratings-format.md](references/ratings-format.md). You write it and don't commit it: the calling skill commits it with the provenance record |
+| Rated from | Only when the items come from a file that is replaced from run to run, such as spec-reviewer's `review/findings.yaml`: that file, which you pass to `apply-rule.mjs` as `--of` |
 | Previous ratings | Optional. The last ratings file, when re-rating after a change. Items whose text and provenance didn't change keep their factors |
 
 ## Flow
@@ -49,6 +50,12 @@ You are not the agent that wrote the items, and you don't take its word for anyt
      - Any origin with a `specialist-review` block saying `cant-decide`: never yes. The open point is the undecided part, so it's at least partly.
      - `own`, or no entry: **no.** List items with no entry in your report; the caller's record is incomplete.
 
+   **A reviewer's finding** (`finding:<id>`, from spec-reviewer's `review/findings.yaml`) is rated as the fix it asks for, not as the mistake it reports. Severity is the reviewer's view of the harm: evidence for impact, never a rating by itself. Read what it cites, what it breaks and that item's provenance entry.
+
+     - **Already decided:** its own entry (`finding:<id>`) when it has one. Else what settles the fix: the approved contract, a requirement or the person's own words. **Yes** when they leave one way to fix it, with the origin of what settles it (`told` for the person's words, quoted, or a contract they approved; `from-solution`, with the requirements, for a slice). **Partly** when part of the fix is still a choice. **No**, origin `own`, when nothing settles it. A finding that says something the person decided is wrong is never yes.
+     - **Agent uncertainty:** whether the finding is right, and whether it's clear what to change.
+     - **Impact** and **reviewer leverage:** of the change the fix makes to what people or callers get. A change to a plan is a change to what gets built.
+
    - **Agent uncertainty** (high / medium / low): does the agent actually know what to do here? Signs of uncertainty: no source for the choice, a guess stated as fact, a reasonable alternative nobody mentioned, wording that hedges, a choice that contradicts something else in the plan. High means it doesn't know, and someone has to decide. For a partly-decided item, judge only the added part.
 
    - **Impact if wrong** (high / medium / low): how costly or hard to undo a mistake would be, at these stakes. Hard to undo (data shape, public contracts, page structure other things build on) pushes it up. Easy to change later (a label, copy) pushes it down.
@@ -59,7 +66,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
    Write every reason as one line under 200 characters about the item, not a retelling of it. Good: "No source for the 3-retry limit and backoff wasn't mentioned". Bad: anything that copies a case, an example or test data.
 
-5. **Write the ratings file** with the factors and `specialist` only, then run `node scripts/apply-rule.mjs <file>`. It checks the file, fills in `level`, `route` and `step`, and prints the counts. Fix anything it rejects and run it again. Never write levels by hand.
+5. **Write the ratings file** with the factors and `specialist` only, then run `node scripts/apply-rule.mjs <file>` (with `--of <file>` when the caller names one to rate from). It checks the file, fills in `level`, `route` and `step`, and prints the counts. Fix anything it rejects and run it again. Never write levels by hand.
 
 6. **Report to the caller**, briefly: the counts; the Review items by reference, highest impact first; items routed to each specialist; items with no provenance entry; and any pattern from the log that suggests the rule is wrong. Nothing else, and no case content.
 
@@ -96,7 +103,7 @@ Only that item waits for the reviewer. Everything that doesn't depend on it carr
 
 - for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as the statement script prints them
 - for a package: `spec/` and the code, without `review/` or `findings/`
-- a copy of `review/attention.json`, for the ratings and the reviewer's own decisions. Nothing else from `review/`.
+- a copy of `review/attention.json`, for the ratings and the reviewer's own decisions. Nothing else from `review/`: findings to judge go in the brief, with their ratings.
 
 The brief names the items to decide, and carries any finding to judge and any decision of the reviewer's the bundle doesn't show, both checked for case text. It gives no path but the bundle's.
 
@@ -121,7 +128,7 @@ When a specialist decides a routed item, the caller records it in its provenance
 ## Files
 
 - [scripts/rule.mjs](scripts/rule.mjs): the rule as a pure function, `rate(factors, { specialist })`. The review viewer imports it through the calling skill's adapter to re-rate corrected items.
-- [scripts/apply-rule.mjs](scripts/apply-rule.mjs): checks a ratings file and fills in levels. `--check` changes nothing and fails on a stale level.
+- [scripts/apply-rule.mjs](scripts/apply-rule.mjs): checks a ratings file and fills in levels. `--check` changes nothing and fails on a stale level. `--of <file>` ties the ratings to the file they were made from.
 - [scripts/calibration-log.mjs](scripts/calibration-log.mjs): writes and reads calibration logs, for the command line and as a library.
 - [references/ratings-format.md](references/ratings-format.md), [references/provenance-format.md](references/provenance-format.md), [references/calibration-log-format.md](references/calibration-log-format.md): the three formats.
 - [references/example-ratings.json](references/example-ratings.json): a small ratings file for a made-up plan.

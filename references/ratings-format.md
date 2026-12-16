@@ -2,6 +2,8 @@
 
 What the rater writes, and what the review viewer's adapter reads to draw the level pill and the factor popup.
 
+Findings of a review (spec-reviewer's) have a ratings file of their own, `review/findings-attention.json`, in the same shape, with each item keyed `finding:<id>`. It isn't in `review/attention.json` because the findings come and go with each review run and git leaves them out, while the contract's ratings are committed: one file would either publish ratings of weaknesses nobody has fixed yet, or lose one kind when the other is written.
+
 **Proposed** location and format, not agreed yet: `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the scripts need no YAML library. Both choices are easy to change: the path is a rater input, and the shape maps one-to-one onto YAML.
 
 The planner's notes are rated here too, keyed `notes.<key>`. It replaces item and note levels in the planner's `presentation.yaml`, because the popup needs every factor's value and reason.
@@ -17,6 +19,7 @@ See [example-ratings.json](example-ratings.json).
 | `skill` | The skill whose items these are |
 | `scope` | The solution or package name |
 | `rated` | YYYY-MM-DD |
+| `of` | Only for items read from a file that each run replaces: the SHA-256 of that file's text with `\n` line ends, in hex, written by `apply-rule.mjs --of <file>`. Findings' ratings need it: without it, or once the file reads differently, they count for nothing and every finding is unrated |
 | `items` | Keyed by item reference, as in the provenance record |
 
 Each item:

@@ -5,11 +5,15 @@
 // The rater agent judges the four factors; this script, not the agent, turns
 // them into levels, so the arithmetic is the same everywhere.
 //
-//   node apply-rule.mjs <ratings.json> [--check]
+//   node apply-rule.mjs <ratings.json> [--of <file>] [--check]
 //
+// --of: the file the rated items were read from, when it is replaced from run
+// to run (a reviewer's findings). Its sum is written as the ratings' `of`, so
+// a page can tell ratings made from an earlier version, and not use them.
 // --check: change nothing; exit 1 if any stored level disagrees with the rule
 // or the file breaks the format. Format: references/ratings-format.md.
 
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
@@ -89,22 +93,33 @@ export function applyRule(doc) {
   return { errors, changed };
 }
 
+// The SHA-256 of a text with \n line ends, in hex.
+export const textSum = (text) => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+
 function main(argv) {
   const args = argv.filter((a) => a !== '--check');
   const checkOnly = args.length !== argv.length;
-  if (args.length !== 1) {
-    console.error('usage: node apply-rule.mjs <ratings.json> [--check]');
+  const at = args.indexOf('--of');
+  const [, of] = at < 0 ? [] : args.splice(at, 2);
+  if (args.length !== 1 || (at >= 0 && !of)) {
+    console.error('usage: node apply-rule.mjs <ratings.json> [--of <file>] [--check]');
     return 2;
   }
   const file = args[0];
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const { errors, changed } = applyRule(doc);
   for (const e of errors) console.error(`error: ${e}`);
+  const sum = of ? textSum(readFileSync(of, 'utf8')) : null;
   if (checkOnly) {
+    if (sum && doc.of !== sum) {
+      console.error(`stale: the ratings weren't made from ${of} as it is now`);
+      return 1;
+    }
     for (const c of changed) console.error(`stale: ${c.ref} is ${c.from}, the rule gives ${c.to}`);
     return errors.length || changed.length ? 1 : 0;
   }
   if (errors.length) return 1;
+  if (sum) doc.of = sum;
   writeFileSync(file, JSON.stringify(doc, null, 2) + '\n');
   const counts = { review: 0, maybe: 0, skip: 0 };
   for (const item of Object.values(doc.items)) counts[item.level]++;
