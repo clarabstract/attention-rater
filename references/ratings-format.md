@@ -19,7 +19,7 @@ See [example-ratings.json](example-ratings.json).
 | `skill` | The skill whose items these are |
 | `scope` | The solution or package name |
 | `rated` | YYYY-MM-DD |
-| `of` | Only for items read from a file that each run replaces: the SHA-256 of that file's text with `\n` line ends, in hex, written by `apply-rule.mjs --of <file>`. Findings' ratings need it: without it, or once the file reads differently, they count for nothing and every finding is unrated |
+| `of` | Only for items read from a file that each run replaces: the SHA-256 of that file's text with `\n` line ends, in hex, taken before the items were read and written by `apply-rule.mjs --of <file> --sum <sum>`. Findings' ratings need it: without it, or once the file reads differently, they count for nothing and every finding is unrated |
 | `items` | Keyed by item reference, as in the provenance record |
 
 Each item:

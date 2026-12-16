@@ -5,11 +5,14 @@
 // The rater agent judges the four factors; this script, not the agent, turns
 // them into levels, so the arithmetic is the same everywhere.
 //
-//   node apply-rule.mjs <ratings.json> [--of <file>] [--check]
+//   node apply-rule.mjs <ratings.json> [--of <file> --sum <sum>] [--check]
+//   node apply-rule.mjs --of <file>     prints the file's sum
 //
 // --of: the file the rated items were read from, when it is replaced from run
 // to run (a reviewer's findings). Its sum is written as the ratings' `of`, so
-// a page can tell ratings made from an earlier version, and not use them.
+// a page can tell ratings made from an earlier version, and not use them. Take
+// the sum before reading the file and give it back as --sum: when the file
+// changed while it was being rated, nothing is written.
 // --check: change nothing; exit 1 if any stored level disagrees with the rule
 // or the file breaks the format. Format: references/ratings-format.md.
 
@@ -101,8 +104,14 @@ function main(argv) {
   const checkOnly = args.length !== argv.length;
   const at = args.indexOf('--of');
   const [, of] = at < 0 ? [] : args.splice(at, 2);
-  if (args.length !== 1 || (at >= 0 && !of)) {
-    console.error('usage: node apply-rule.mjs <ratings.json> [--of <file>] [--check]');
+  const sumAt = args.indexOf('--sum');
+  const [, before] = sumAt < 0 ? [] : args.splice(sumAt, 2);
+  if (of && !before && !checkOnly && args.length === 0) {
+    console.log(textSum(readFileSync(of, 'utf8')));
+    return 0;
+  }
+  if (args.length !== 1 || (at >= 0 && !of) || (sumAt >= 0 && !(of && before)) || (of && !before && !checkOnly)) {
+    console.error('usage: node apply-rule.mjs <ratings.json> [--of <file> --sum <its sum, taken before reading it>] [--check]\n       node apply-rule.mjs --of <file>   prints its sum');
     return 2;
   }
   const file = args[0];
@@ -110,6 +119,10 @@ function main(argv) {
   const { errors, changed } = applyRule(doc);
   for (const e of errors) console.error(`error: ${e}`);
   const sum = of ? textSum(readFileSync(of, 'utf8')) : null;
+  if (before && before !== sum) {
+    console.error(`${of} changed while it was being rated, so nothing was written: rate it again as it is now`);
+    return 1;
+  }
   if (checkOnly) {
     if (sum && doc.of !== sum) {
       console.error(`stale: the ratings weren't made from ${of} as it is now`);

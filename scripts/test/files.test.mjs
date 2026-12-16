@@ -136,15 +136,22 @@ test('apply-rule --of ties the ratings to the file they were made from; --check 
   const dir = mkdtempSync(join(tmpdir(), 'rater-'));
   const file = join(dir, 'findings-attention.json');
   const of = join(dir, 'findings.yaml');
-  const run = (...args) => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, ...args], { stdio: 'pipe' });
+  const run = (...args) => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, ...args], { stdio: 'pipe', encoding: 'utf8' });
+  const sum = () => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), '--of', of], { encoding: 'utf8' }).trim();
   const [item] = Object.values(example().items);
   writeFileSync(file, JSON.stringify({ ...example(), items: { 'finding:hold-then-plan': item } }));
   writeFileSync(of, 'findings:\n  - id: hold-then-plan\n');
-  run('--of', of);
+  const before = sum();
+  run('--of', of, '--sum', before);
   assert.match(JSON.parse(readFileSync(file, 'utf8')).of, /^[0-9a-f]{64}$/);
   writeFileSync(of, 'findings:\r\n  - id: hold-then-plan\r\n');
   run('--of', of, '--check');
   writeFileSync(of, 'findings: []\n');
   assert.throws(() => run('--of', of, '--check'), /weren't made from/);
   assert.throws(() => run('--of'), /usage/);
+  assert.throws(() => run('--of', of), /usage/, 'without the sum from before');
+  // replaced while it was being rated: nothing is written
+  const text = readFileSync(file, 'utf8');
+  assert.throws(() => run('--of', of, '--sum', before), /changed while it was being rated/);
+  assert.equal(readFileSync(file, 'utf8'), text);
 });
