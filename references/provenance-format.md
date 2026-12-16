@@ -91,7 +91,7 @@ The rater judges the specialist's decision for uncertainty the same way it judge
 
 ## Findings
 
-A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`. Only a decision gets an entry: the person's words (`told`), a specialist's (`specialist`), or a `specialist-review` block on an `own` entry when it couldn't decide or needs approval. A finding nobody decided has none.
+A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`. Only a decision gets an entry: the person's words (`told`), the decision of a specialist that decides alone (`specialist`), or a `specialist-review` block on an `own` entry: `needs-approval` for any other specialist's decision, `cant-decide` when it handed the finding back. A finding with a `specialist` entry goes ahead without the reviewer, so never write one for a specialist that doesn't decide alone. A finding nobody decided has none.
 
 ```yaml
 finding:confirm-cancelled:
