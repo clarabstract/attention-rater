@@ -155,3 +155,15 @@ test('apply-rule --of ties the ratings to the file they were made from; --check 
   assert.throws(() => run('--of', of, '--sum', before), /changed while it was being rated/);
   assert.equal(readFileSync(file, 'utf8'), text);
 });
+
+test('apply-rule refuses a finding rated without --of, as in the default review/attention.json, and writes nothing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rater-'));
+  const file = join(dir, 'attention.json');
+  const run = (...args) => execFileSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, ...args], { stdio: 'pipe', encoding: 'utf8' });
+  const [item] = Object.values(example().items);
+  const text = JSON.stringify({ ...example(), items: { 'finding:hold-then-plan': item } });
+  writeFileSync(file, text);
+  assert.throws(() => run(), /findings-attention\.json/);
+  assert.throws(() => run('--check'), /findings-attention\.json/);
+  assert.equal(readFileSync(file, 'utf8'), text);
+});

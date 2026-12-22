@@ -8,6 +8,8 @@
 //   node apply-rule.mjs <ratings.json> [--of <file> --sum <sum>] [--check]
 //   node apply-rule.mjs --of <file>     prints the file's sum
 //
+// Items of a reviewer's findings (finding:<id>) are refused without --of.
+//
 // --of: the file the rated items were read from, when it is replaced from run
 // to run (a reviewer's findings). Its sum is written as the ratings' `of`, so
 // a page can tell ratings made from an earlier version, and not use them. Take
@@ -117,6 +119,9 @@ function main(argv) {
   const file = args[0];
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const { errors, changed } = applyRule(doc);
+  // a finding's rating may let it go ahead without the reviewer, so it counts only from a file checked against the findings it was made from
+  const findings = Object.keys(doc.items ?? {}).filter((ref) => ref.startsWith('finding:'));
+  if (findings.length && !of) errors.push(`${findings.join(', ')}: a reviewer's findings are rated in a file of their own (review/findings-attention.json) with --of <the findings file> --sum <its sum>; without that a page counts them as unrated`);
   for (const e of errors) console.error(`error: ${e}`);
   const sum = of ? textSum(readFileSync(of, 'utf8')) : null;
   if (before && before !== sum) {
