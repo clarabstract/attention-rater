@@ -63,7 +63,7 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree. A `needs-approval` or `agrees` block stays as it was. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
+`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree. A `needs-approval` or `agrees` block stays as it was. On a finding (`finding:<id>`), a `needs-approval` block becomes `decided` too: the reviewer has decided it themselves, so nothing is left to approve. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
 
 `from-solution` cites requirement keys only, never statement text or cases. Keys are allowed across the plan/package line.
 
