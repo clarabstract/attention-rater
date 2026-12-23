@@ -101,13 +101,13 @@ Only that item waits for the reviewer. Everything that doesn't depend on it carr
 
 **The review bundle.** A specialist's decisions shape what gets built, so it never sees holdout test cases. It's barred from the solution and package folders entirely, `review/` and `spec/requirements/` included, with no exception for any file. It gets a bundle: a folder of copies, holding only
 
-- for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as the statement script prints them
+- for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as `node <solution-planner>/scripts/print-statements.mjs <solution folder>` prints them. It includes drafts, which the solution folder's own statement script skips, and never prints a case. If it fails, stop and say so; don't copy the requirement files instead
 - for a package: `spec/` and the code, without `review/` or `findings/`
 - a copy of `review/attention.json`, for the ratings and the reviewer's own decisions. Nothing else from `review/`: findings to judge go in the brief, with their ratings.
 
 The brief names the items to decide, and carries any finding to judge and any decision of the reviewer's the bundle doesn't show, both checked for case text. It gives no path but the bundle's.
 
-An orchestrator, if there is one, has the bundle made and starts the specialist; otherwise the calling skill does both, with the bundle in a temporary folder. Copy by command, never by retyping, and delete the bundle once the decision is recorded.
+An orchestrator, if there is one, has the bundle made and starts the specialist; otherwise the calling skill does both, with the bundle in a temporary folder. Copy by command, never by retyping, and delete the bundle once the decision is recorded. The caller may send an item back once before recording it, with a line from a component's contract that already covers the wording: the specialist then trims it or keeps it, and that answer stands.
 
 **This is an instruction, not isolation.** A specialist with a shell can still reach other folders. Only a boundary in the operating system, such as an account that can't open the solutions, would stop it. If it sees a case anyway, it stops and says so, and its decision isn't used.
 
