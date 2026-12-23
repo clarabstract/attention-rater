@@ -25,8 +25,8 @@ YAML, one entry per item.
 | --- | --- | --- |
 | `told` | The person decided this | `quote`: a short quote of their words (required). `date`: YYYY-MM-DD |
 | `built-on` | The agent extended a decision | `on`: the key of the entry it builds on. `added`: what the agent added, in one line |
-| `own` | The agent decided alone | nothing more |
-| `from-solution` | (spec-component only) It follows from the plan's slices alone | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
+| `own` | The agent decided it, or part of it, alone | `added` (spec-component): what the agent decided, in one line, when the rest of the item comes from its requirements |
+| `from-solution` | (spec-component only) It says nothing beyond the plan's slices | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
 | `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line. `why`: one line. `checked`: a list of what it looked at. `date` |
 
 ```yaml

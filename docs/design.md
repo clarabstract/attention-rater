@@ -73,7 +73,7 @@ Every skill that writes reviewable items records each item's origin when it writ
 | --- | --- | --- |
 | `told` | The person decided this | A short quote of their words, and the date |
 | `built-on` | The agent extended a `told` decision | Which decision it builds on, and what the agent added |
-| `own` | The agent decided alone | Nothing more |
+| `own` | The agent decided it, or part of it, alone | In a spec, what it added when the rest comes from the plan |
 | `from-solution` | (spec-component only) It comes from the plan | The slice requirement's key, such as `room-booking:requirements.bookings.no-overlap` |
 
 The quote is required for `told`, because the record is the agent reporting on itself, and an agent can claim `told` for something it actually extended. The quote is what lets the rater check that the item doesn't go beyond it.

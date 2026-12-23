@@ -45,10 +45,11 @@ You are not the agent that wrote the items, and you don't take its word for anyt
    - **Already decided** (yes / partly / no), from the provenance entry:
      - `told`: compare the item with the quote. **Yes** only if the item goes no further than the quote. If it adds anything, it's **partly**, whatever the record says, and you rate only the added part below.
      - `built-on`: **partly.** Rate what the record says the agent added, and check the item doesn't add more than that.
-     - `from-solution` (spec-component): look up the cited requirement keys. Yes if the item only restates them, partly if it adds anything, such as values the requirements don't give.
+     - `from-solution` (spec-component): look up the cited requirement keys. Yes if the item only restates them, partly if it adds anything a caller or user would notice, such as values the requirements don't give. What `spec/conventions/` or a called component's contract in `spec/contracts/` fixes isn't an addition. An addition here is a mistake in the record: rate the added part, and list the item in your report.
      - `specialist`: a specialist decided it. Yes or partly as for `told`. A specialist that [decides alone](#specialist-review) covers the whole item, policy half included. Any other specialist's decision never covers the policy and usability half.
      - Any origin with a `specialist-review` block saying `cant-decide`: never yes. The open point is the undecided part, so it's at least partly.
-     - `own`, or no entry: **no.** List items with no entry in your report; the caller's record is incomplete.
+     - `own` with `added`: **partly.** Look up the requirements the item serves, as for `from-solution`. Rate what the record says was added, plus anything else the item says that they don't, and list the item in your report if there is more. If it serves no requirement, it's **no**.
+     - `own` without `added`, or no entry: **no.** List items with no entry in your report; the caller's record is incomplete.
 
    **A reviewer's finding** (`finding:<id>`, from spec-reviewer's `review/findings.yaml`) is rated as the fix it asks for, not as the mistake it reports. Severity is the reviewer's view of the harm: evidence for impact, never a rating by itself. Read what it cites, what it breaks and that item's provenance entry.
 
@@ -68,7 +69,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
 5. **Write the ratings file** with the factors and `specialist` only, then run `node scripts/apply-rule.mjs <file>` (with `--of <file> --sum <the sum>` when the caller names one to rate from). If it says the file changed meanwhile, start over on the file as it is. It checks the file, fills in `level`, `route` and `step`, and prints the counts. Fix anything it rejects and run it again. Never write levels by hand.
 
-6. **Report to the caller**, briefly: the counts; the Review items by reference, highest impact first; items routed to each specialist; items with no provenance entry; and any pattern from the log that suggests the rule is wrong. Nothing else, and no case content.
+6. **Report to the caller**, briefly: the counts; the Review items by reference, highest impact first; items routed to each specialist; items with no provenance entry; items that add something their entry doesn't say, each with what it adds; and any pattern from the log that suggests the rule is wrong. Nothing else, and no case content.
 
 ## The rule, for reference
 
