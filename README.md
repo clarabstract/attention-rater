@@ -9,7 +9,7 @@ It's meant to run as an independent subagent from a skill that writes reviewable
 - [SKILL.md](SKILL.md): what the rater does
 - [docs/design.md](docs/design.md): the design and why
 - [references/](references/): the provenance record, ratings file and calibration log formats
-- [scripts/](scripts/): the rule as a pure function, a ratings checker, and a calibration log writer. Node 20 or later, no dependencies. Tests: `node --test` in `scripts/`
+- [scripts/](scripts/): the rule as a pure function, a ratings checker, a script that marks an item decided, and a calibration log writer. Node 20 or later. Only the one that marks an item decided has a dependency (`npm install` in `scripts/`). Tests: `node --test` in `scripts/`
 
 ## Configuration
 

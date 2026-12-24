@@ -124,14 +124,25 @@ You don't handle corrections. The review page re-rates a corrected item with the
 node scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"
 ```
 
-When a specialist decides a routed item, the caller records it in its provenance record (origin `specialist`) and runs you again on that item. When the specialist can't decide, the caller adds a `specialist-review` block to the item's entry instead and runs you again, and the item comes back to the reviewer. When the specialist decided but something holds the decision for the reviewer's approval, the caller records that as `outcome: needs-approval` ([provenance format](references/provenance-format.md#specialist-decided-not-approved-yet)), so the review page doesn't say the specialist is still to come.
+**You're run once per batch, not once per decision.** The caller settles the wording of everything it's changing, then has it all rated together. When the reviewer, or a specialist that decides alone, has then decided an item, the caller records it in its provenance record and doesn't run you again: a decided item is Skip whatever the other factors say, so a script says so in the ratings file:
+
+```
+node scripts/mark-decided.mjs <ratings.json> --item <ref> --provenance <the provenance record> [--reviewers-root <root>]
+```
+
+The provenance entry comes first: the script takes the words from it, and refuses an item with no decision there. `--reviewers-root` is for one a specialist decided. It needs `npm install` run once in `scripts/`.
+
+It's for an item that now says what was decided and nothing more. Nothing but you checks that, so when in doubt have it rated. If applying the decision added something nobody decided (they said "cap it", and the caller chose 50), the item goes in the next batch you rate. A reviewer's finding needs `--of <findings file>` too. One a specialist decided needs neither: the page and the `findings` command read that from its entry.
+
+When the specialist can't decide, the caller adds a `specialist-review` block to the item's entry instead and runs you again on what was handed back, together, and the item comes back to the reviewer. When the specialist decided but something holds the decision for the reviewer's approval, the caller records that as `outcome: needs-approval` ([provenance format](references/provenance-format.md#specialist-decided-not-approved-yet)), so the review page doesn't say the specialist is still to come.
 
 ## Files
 
 - [scripts/rule.mjs](scripts/rule.mjs): the rule as a pure function, `rate(factors, { specialist })`. The review viewer imports it through the calling skill's adapter to re-rate corrected items.
 - [scripts/apply-rule.mjs](scripts/apply-rule.mjs): checks a ratings file and fills in levels. `--check` changes nothing and fails on a stale level. `--of <file> --sum <sum>` ties the ratings to the file they were made from.
+- [scripts/mark-decided.mjs](scripts/mark-decided.mjs): marks a rated item as decided, without another rating.
 - [scripts/calibration-log.mjs](scripts/calibration-log.mjs): writes and reads calibration logs, for the command line and as a library.
 - [references/ratings-format.md](references/ratings-format.md), [references/provenance-format.md](references/provenance-format.md), [references/calibration-log-format.md](references/calibration-log-format.md): the three formats.
 - [references/example-ratings.json](references/example-ratings.json): a small ratings file for a made-up plan.
 
-The scripts need Node 20 or later and have no dependencies. Tests: `node --test` in `scripts/`.
+The scripts need Node 20 or later. `mark-decided.mjs` also needs `npm install` run once in `scripts/`; the others have no dependencies. Tests: `node --test` in `scripts/`.

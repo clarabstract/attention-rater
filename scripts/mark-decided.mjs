@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Records in a ratings file that an item has been decided, without rating it
+// again: the reviewer decided it, or a specialist that decides alone did. The
+// other factors stay as the rater judged them; the rule gives the new level.
+//
+//   node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <file>]
+//
+// --provenance: the record that says who decided it, written first. The words
+//   and the date come from there. `told` with a quote is the reviewer's own
+//   decision; `specialist` needs --reviewers-root, for the reviewer's profile.
+// --of: for a reviewer's finding, the findings file it was rated from.
+//
+// Only for an item that now goes no further than the decision. One that adds
+// something nobody decided, or was reworded for another reason, goes back to
+// the rater: nothing here reads the item, so it can't tell.
+//
+// Refused, with nothing written: an item with no rating, or no decision in the
+// record; an entry with `added`, which says it goes further; a specialist the
+// item wasn't routed to, or that the ratings' reviewer's profile doesn't say
+// decides alone; ratings made from another version of the findings file.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { parse } from 'yaml';
+import { applyRule, textSum } from './apply-rule.mjs';
+
+const key = (name) => String(name ?? '').replace(/^\s*specialist agent:\s*/i, '').split(',')[0].trim().toLowerCase().replace(/[-_\s]+/g, ' ');
+
+// The specialists the profile's Specialists table says decide alone. The
+// review page reads the same table the same way (review-viewer's decidesAlone).
+export function decidesAlone(profile) {
+  const out = new Set();
+  let at = null;
+  for (const line of String(profile ?? '').split(/\r?\n/)) {
+    if (!line.trim().startsWith('|')) { at = null; continue; }
+    const row = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    if (!at) at = { who: row.findIndex((c) => /^specialist$/i.test(c)), alone: row.findIndex((c) => /^decides alone$/i.test(c)) };
+    else if (at.who >= 0 && at.alone >= 0 && /^yes$/i.test(row[at.alone] ?? '')) out.add(key(row[at.who]));
+  }
+  return out;
+}
+
+// `doc` with item `ref` decided, as `entry`, its provenance entry, says. Throws
+// when it can't be. `alone`: decidesAlone's set.
+export function markDecided(doc, ref, entry, { alone = new Set() } = {}) {
+  const old = Object.hasOwn(doc?.items ?? {}, ref) ? doc.items[ref] : null;
+  if (!old?.factors) throw new Error(`${ref} has no rating: have it rated`);
+  if (!['told', 'specialist'].includes(entry?.origin)) throw new Error(`the provenance record has no decision on ${ref}: record who decided it first`);
+  if (entry.added) throw new Error(`the provenance record says ${ref} adds something to what was decided: have it rated`);
+  const { specialistReview, ...item } = old;
+  const date = entry.date instanceof Date ? entry.date.toISOString().slice(0, 10) : entry.date;
+  const by = { origin: entry.origin, ...(date ? { date: String(date) } : {}) };
+  if (entry.origin === 'specialist') {
+    if (!old.specialist || key(old.specialist) !== key(entry.specialist)) throw new Error(`${ref} wasn't routed to the ${entry.specialist} specialist`);
+    if (!alone.has(key(entry.specialist))) throw new Error(`the reviewer's profile doesn't say that the ${entry.specialist} specialist decides alone, so the reviewer has to approve its decision`);
+    if (!entry.decision) throw new Error(`the provenance record doesn't say what the specialist decided on ${ref}`);
+    item.specialist = null;
+    item.factors = { ...old.factors, decided: { value: 'yes', ...by, why: String(entry.decision).trim() } };
+  } else {
+    if (!entry.quote) throw new Error(`the provenance record has no quote of the reviewer's words on ${ref}`);
+    // one the specialist hasn't looked at yet still goes to it
+    const looked = entry['specialist-review'];
+    if (specialistReview || (looked?.outcome === 'decided' && old.specialist && key(looked.specialist) === key(old.specialist))) item.specialist = null;
+    item.factors = { ...old.factors, decided: { value: 'yes', quote: String(entry.quote).trim(), ...by, why: 'The reviewer decided it' } };
+  }
+  const next = { ...doc, items: { ...doc.items, [ref]: item } };
+  const { errors } = applyRule(next);
+  if (errors.length) throw new Error(errors.join('\n'));
+  return next;
+}
+
+function main(argv) {
+  const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file>]';
+  let v;
+  let files;
+  try {
+    const str = { type: 'string' };
+    ({ values: v, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { item: str, provenance: str, 'reviewers-root': str, of: str } }));
+  } catch (e) {
+    console.error(`${e.message}\n${usage}`);
+    return 2;
+  }
+  if (files.length !== 1 || !v.item || !v.provenance) {
+    console.error(usage);
+    return 2;
+  }
+  try {
+    const doc = JSON.parse(readFileSync(files[0], 'utf8'));
+    if (v.item.startsWith('finding:') && !v.of) throw new Error(`${v.item} is a reviewer's finding: name the findings file with --of`);
+    if (v.of && doc.of !== textSum(readFileSync(v.of, 'utf8'))) throw new Error(`the ratings weren't made from ${v.of} as it is now: have it rated again`);
+    const entry = parse(readFileSync(v.provenance, 'utf8'))?.[v.item];
+    if (entry?.origin === 'specialist' && !v['reviewers-root']) throw new Error('a specialist decided it: --reviewers-root is needed, for the reviewer\u2019s profile');
+    const alone = entry?.origin === 'specialist' ? decidesAlone(readFileSync(join(v['reviewers-root'], String(doc.reviewer), 'profile.md'), 'utf8')) : undefined;
+    const next = markDecided(doc, v.item, entry, { alone });
+    writeFileSync(files[0], JSON.stringify(next, null, 2) + '\n');
+    const { level, route } = next.items[v.item];
+    console.log(`${v.item}: ${level}${route === 'reviewer' ? '' : `, still with ${route}`}`);
+    return 0;
+  } catch (e) {
+    console.error(`Nothing written: ${e.message}`);
+    return 1;
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = main(process.argv.slice(2));

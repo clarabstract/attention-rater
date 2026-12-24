@@ -26,7 +26,7 @@ Checked top to bottom. The first step that applies wins.
 1. **Already decided, exact match:** the item goes no further than a decision the person made. **Skip.**
 2. **Agent uncertainty high:** someone has to decide, whatever the impact or reviewer leverage.
    - If the reviewer profile names a specialist (agent or person) whose specialties fit the item better than the reviewer's, it goes to that specialist first.
-   - If the specialist decides, the decision is recorded as the specialist's, and the item is rated again from step 1 with that decision. The policy and usability half of the item still goes to the reviewer, unless the profile says the specialist decides alone (next point).
+   - If the specialist decides, the decision is recorded as the specialist's, and the item's level is worked out again from step 1 with that decision (`mark-decided.mjs`, no new rating). The policy and usability half of the item still goes to the reviewer, unless the profile says the specialist decides alone (next point).
    - A specialist the profile marks as **deciding alone** is the whole review: its decision covers the policy half too, and nothing waits for the reviewer (Clara, 9 Dec, for security). It hands back only a product or policy choice its area doesn't settle, or a conflict it can't resolve. See "Specialist review" in SKILL.md.
    - If there's no such specialist, or the specialist can't decide, it's **Review** for the reviewer, even outside their specialties. The reviewer is where it ends up.
 3. **Agent uncertainty medium:** **Review** if reviewer leverage is high, otherwise **Maybe**.

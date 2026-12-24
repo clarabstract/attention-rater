@@ -105,7 +105,7 @@ finding:confirm-cancelled:
   of: IJX8knsL8cvgz1LW
 ```
 
-`of` is the sum of the finding's wording, as the `findings` command prints it (`[of IJX8knsL8cvgz1LW]`). An id can come back with other words, and a decision counts only for the words it was made on: an entry without `of`, or with another, counts for nothing, and the command and the page say so. A `specialist-review` block's entry needs it too. So does the reviewer's own decision (`told`), which the page writes with its `of`: one without it, or made on other words, is no instruction to whoever fixes the finding. When the page writes a `told` entry over one with a `specialist-review` block, the `of` that entry had moves into the block, which it is about. Put an `of` in the block, too, when you add one to a `told` entry. `decision` says whether the finding is upheld and what to do, so whoever fixes it needs nothing else. Who decided, what and why goes here and nowhere else: never in the finding's outcome, which says only what changed. Have the finding rated again once it's recorded. Remove the entry once the finding is gone from the list. `review/findings-provenance.yaml` is ignored by git, because it can show a weakness that's still there. Once the finding's outcome is fixed or moot, spec-component's `commit-records.mjs` moves the entry to `review/provenance.yaml` and commits it: never move it by hand.
+`of` is the sum of the finding's wording, as the `findings` command prints it (`[of IJX8knsL8cvgz1LW]`). An id can come back with other words, and a decision counts only for the words it was made on: an entry without `of`, or with another, counts for nothing, and the command and the page say so. A `specialist-review` block's entry needs it too. So does the reviewer's own decision (`told`), which the page writes with its `of`: one without it, or made on other words, is no instruction to whoever fixes the finding. When the page writes a `told` entry over one with a `specialist-review` block, the `of` that entry had moves into the block, which it is about. Put an `of` in the block, too, when you add one to a `told` entry. `decision` says whether the finding is upheld and what to do, so whoever fixes it needs nothing else. Who decided, what and why goes here and nowhere else: never in the finding's outcome, which says only what changed. A specialist's decision needs no new rating: the page and the `findings` command read it from here. Remove the entry once the finding is gone from the list. `review/findings-provenance.yaml` is ignored by git, because it can show a weakness that's still there. Once the finding's outcome is fixed or moot, spec-component's `commit-records.mjs` moves the entry to `review/provenance.yaml` and commits it: never move it by hand.
 
 ## What made a plan change
 
@@ -138,7 +138,7 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-Once the reviewer approves, replace the entry with a `specialist` one and have the item rated again.
+Once the reviewer approves, replace the entry with a `told` one that quotes their approval and keeps this block, with `outcome: decided`, and mark the item decided (`scripts/mark-decided.mjs`).
 
 ## Specialist couldn't decide
 

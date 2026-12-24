@@ -2,8 +2,11 @@
   "name": "attention-rater-scripts",
   "private": true,
   "type": "module",
-  "description": "The attention rule, a ratings checker and a calibration log writer",
+  "description": "The attention rule, a ratings checker, a script that marks an item decided, and a calibration log writer",
   "engines": { "node": ">=20" },
+  "dependencies": {
+    "yaml": "^2.6"
+  },
   "scripts": {
     "test": "node --test"
   }

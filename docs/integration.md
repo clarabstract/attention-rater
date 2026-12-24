@@ -8,7 +8,7 @@ Done 2026-12-08 in review-viewer v0.5.0 (unreviewed): the "already decided, find
 
 1. **Write the provenance record.** `review/provenance.yaml` in the solution folder, an entry per item when the item is written, in [../references/provenance-format.md](../references/provenance-format.md). Remove entries with their items. Committed with the plan, never copied into packages (the slice scripts already copy only statements).
 2. **Run the rater as a subagent** before presenting the plan (step 9), passing the item list, the provenance record, the plan's `stakes`, the reviewers root and reviewer, and `review/attention.json` as output. Re-run it on changed items when the plan is revised.
-3. **Route specialist items.** For items routed to a specialist, the orchestrator starts a specialist review thread; its decision goes into the provenance record as `specialist`, then the rater runs again on those items.
+3. **Route specialist items.** For items routed to a specialist, the orchestrator starts a specialist review thread; its decision goes into the provenance record as `specialist`, then `mark-decided.mjs` marks each item it decided, and the rater runs again only on what it handed back or what now says more than was decided.
 4. **presentation-format.md, Attention section:** levels come from the ratings file, not the `attention` list. Skip becomes the default instead of normal, and the "roughly one in seven" guidance goes. Decide whether the `attention` list stays as a manual override or is removed; I'd remove it, since a hand-set level bypasses the rule and the log.
 5. **Applying answers:** when `answers.yaml` has `factors` corrections, log them with the viewer's `calibrate` command before removing the entries.
 
