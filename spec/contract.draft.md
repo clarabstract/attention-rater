@@ -75,12 +75,13 @@ None
   - `impact`, the same values: how costly or hard to undo a mistake
     would be, at these stakes
   - `leverage`, the same values: how much this reviewer's look adds.
-    An item that decides something the profile says is always the
-    reviewer's is `high`, unless a specialist that decides alone
-    covers it. In a profile that doesn't say, that is what the
-    product does, how it is to use and who may do what, which is the
-    reviewer's role in this pipeline. Specialties come only from the
-    profile
+    It is `high` for an item that decides something the profile says
+    is always the reviewer's, or anything about security, who may see
+    or do what above all. Only a specialist that decides alone lowers
+    that, for an item that is routed to it or that the record says it
+    decided, and never for what it couldn't decide. A note decided
+    elsewhere is the one exception (`skips-decided-elsewhere`).
+    Specialties come only from the profile
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `fixed-rule`: the level follows from the factors alone, by the
   first of these steps that applies:
@@ -142,8 +143,10 @@ None
   specialist; those with no provenance entry, or with a `told` one
   that has no quote; those that add something their entry doesn't
   say, and what; choices that leave out or misstate what they trade;
-  that more than about one item in five is `review`, if so; and any
-  sign in the log that the rule itself is wrong.
+  items where a specialist lowered `leverage` though none is set, and
+  whether the record says it decided them; that more than about one
+  item in five is `review`, if so; and any sign in the log that the
+  rule itself is wrong.
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `checks-what-choices-trade`: it reports a choice whose title
@@ -280,6 +283,16 @@ None
   - `summarize(entries)`: `{ total, corrections, misses }`, the last
     two being counts by a short description of each kind
   @spec(partly: "spec-pipeline:requirements.review.ratings-learn")
+- `profile-says-what-is-theirs`: what is always the reviewer's comes
+  from the section of their `profile.md` whose heading starts with
+  `Always mine`. With no such section, it is what the product does,
+  how it is to use and how it is designed, which is the reviewer's
+  role in this pipeline. Security decisions are the reviewer's
+  whatever the profile says there, until a specialist that decides
+  alone has the item, so none goes without anyone to look at it.
+  @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
+  @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
+  @spec(partly: "spec-pipeline:requirements.setup.any-computer")
 - `profile-says-who-decides`: which specialists there are, and which
   decide alone, comes only from the reviewer's `profile.md`: from a
   Markdown table with the columns `Specialist` and `Decides alone`.

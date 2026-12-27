@@ -39,7 +39,7 @@ promises.rates-independently:
   added: "the writer's word counts for nothing, no chat or transcript is read, nothing outside what was handed over, and the agent and model are the caller's to choose"
 promises.four-factors:
   origin: own
-  added: "which four factors, their values, a reason of one line of at most 200 characters, and that the profile says what is always the reviewer's, with a default when it doesn't"
+  added: "which four factors, their values, a reason of one line of at most 200 characters, and that only a specialist that decides alone lowers the reviewer's say on what is theirs and on security"
 promises.fixed-rule:
   origin: own
   added: "the steps that turn the factors into a level and a route, and that nothing limits how many items are review"
@@ -92,6 +92,9 @@ promises.rule.mjs:
 promises.calibration-log.mjs:
   origin: own
   added: "the exports a review page logs corrections with, and which factors a reviewer can correct"
+promises.profile-says-what-is-theirs:
+  origin: own
+  added: "the section of the profile that says it, what holds without one, and that security stays the reviewer's whatever it says until a specialist that decides alone has the item"
 promises.profile-says-who-decides:
   origin: own
   added: "the table and columns of the profile that say it, their values, and how names are compared"
