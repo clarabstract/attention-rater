@@ -93,6 +93,26 @@ It replaces the item's entry, except a `told` one: a specialist never overrules 
 
 The rater judges the specialist's decision for uncertainty the same way it judges a writing agent.
 
+## Cases checked
+
+When a [test specialist](../SKILL.md#test-cases) is satisfied with the test cases of a requirement that a specialist decided or agreed with, the planner adds a `cases-checked` block to the requirement's entry, whatever its origin. It says nothing about the requirement itself, and the rater ignores it.
+
+```yaml
+requirements.access.session-expiry:
+  origin: specialist
+  specialist: security
+  decision: sessions expire after 12 hours idle, refresh tokens rotate
+  why: shared machines make a longer session the likeliest way in
+  date: 2026-12-06
+  cases-checked:
+    by: test-adequacy
+    outcome: corrected
+    of: 4gitJDxBLrw3UyVv
+    date: 2026-12-07
+```
+
+`outcome` is `adequate` (nothing needed changing) or `corrected`. `of` is the sum of the wording and cases that were checked, as solution-planner's `scripts/unchecked-cases.mjs` prints it: once either changes, the check no longer counts. The block never says what was weak or what a case holds.
+
 ## Findings
 
 A decision on a reviewer's finding is recorded like one on an item, under `finding:<id>`, in `review/findings-provenance.yaml`. Only a decision gets an entry: the person's words (`told`), the decision of a specialist that decides alone (`specialist`), or a `specialist-review` block on an `own` entry: `needs-approval` for any other specialist's decision, `cant-decide` when it handed the finding back. A finding with a `specialist` entry goes ahead without the reviewer, so never write one for a specialist that doesn't decide alone. The reviewer's profile is what says so (its Specialists table), and the page checks it there by `specialist`, the name in that table (with or without its "Specialist agent:"): any other name waits for the reviewer's approval. A finding nobody decided has none.

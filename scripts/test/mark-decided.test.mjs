@@ -11,6 +11,8 @@ import { decidesAlone, markDecided } from '../mark-decided.mjs';
 const f = (value, over = {}) => ({ value, why: 'w', ...over });
 const item = (over = {}) => ({ factors: { decided: f('no', { origin: 'own' }), uncertainty: f('high'), impact: f('high'), leverage: f('high') }, specialist: null, level: 'review', route: 'reviewer', step: 2, ...over });
 const docOf = (items) => ({ version: 1, reviewer: 'ann', skill: 's', scope: 'p', items });
+// "Cases only" lets a test specialist settle test cases, never an item
+const CASES_ONLY = '| Area | Specialist | Decides alone |\n| --- | --- | --- |\n| Tests | Specialist agent: test adequacy, then me for its findings on any others | Cases only, for what the security specialist decided |\n| Auth | Specialist agent: security | Yes |\n';
 const PROFILE = '| Area | Specialist | Decides alone |\n| --- | --- | --- |\n| Auth | Specialist agent: security | Yes |\n| Tests | Specialist agent: test adequacy, then me | No |\n';
 const alone = decidesAlone(PROFILE);
 
@@ -78,4 +80,13 @@ test('the command: findings need the file they were rated from, as it was then',
   writeFileSync(of, 'findings: []\n');
   assert.equal(run('--of', of, ...security), 'finding:x: skip\n');
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).of, textSum('findings: []\n'));
+});
+
+test('"Cases only" never lets a test specialist settle an item', () => {
+  const only = decidesAlone(CASES_ONLY);
+  assert.deepEqual([...only], ['security']);
+  const doc = docOf({ t: item({ specialist: 'test-adequacy' }) });
+  assert.throws(() => markDecided(doc, 't', { origin: 'specialist', specialist: 'test-adequacy', decision: 'd' }, { alone: only }), /decides alone/);
+  // the block that says cases were checked is no decision either
+  assert.throws(() => markDecided(doc, 't', { origin: 'own', 'cases-checked': { by: 'test-adequacy', outcome: 'adequate', of: 'x' } }, { alone: only }), /no decision on t/);
 });

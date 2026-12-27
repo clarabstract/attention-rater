@@ -34,7 +34,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
 ## Flow
 
-1. **Read the reviewer's profile.** Note what's always theirs, their specialties, and the specialists, their areas and which of them [decide alone](#specialist-review).
+1. **Read the reviewer's profile.** Note what's always theirs, their specialties, and the specialists, their areas and which of them [decide alone](#specialist-review). One that settles [cases only](#test-cases) never has an item routed to it for those cases: they aren't items you rate.
 
 2. **Read the calibration log.** `node scripts/calibration-log.mjs summary --reviewers-root <root> --reviewer <name>` gives counts by factor and direction, then read the most recent entries. Format: [references/calibration-log-format.md](references/calibration-log-format.md). Use it to correct your judgement: if this reviewer keeps lowering impact on UI copy, rate UI copy lower; if misses keep coming from items rated Skip for low uncertainty, look harder for uncertainty. Silence means past ratings were right. The log adjusts your factor judgements, never the rule. If a pattern says the rule itself is wrong, say so in your report.
 
@@ -88,7 +88,7 @@ A specialist named on an item routes it to that specialist whatever the level. T
 
 ## Specialist review
 
-For the orchestrator or the calling skill, whichever runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**. If it doesn't say, the answer is no.
+For the orchestrator or the calling skill, whichever runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**: `Yes`, `No`, or `Cases only` for one whose area is the [test cases](#test-cases), which may go on to say whose. If it doesn't say, the answer is no.
 
 **A specialist that decides alone is the review.** Nothing waits for the reviewer:
 
@@ -116,9 +116,24 @@ An orchestrator, if there is one, has the bundle made and starts the specialist;
 
 **This is an instruction, not isolation.** A specialist with a shell can still reach other folders. Only a boundary in the operating system, such as an account that can't open the solutions, would stop it. If it sees a case anyway, it stops and says so, and its decision isn't used.
 
-The one exception is a specialist whose area is the test cases themselves: it works in the solution folder, never decides alone, and reports only to the reviewer.
+The one exception is a specialist whose area is the test cases themselves: it works in the solution folder. See [Test cases](#test-cases).
 
 **Any other specialist** decides only its own half: the policy and usability half still goes to the reviewer.
+
+### Test cases
+
+A specialist that decides alone never sees the test cases, and the reviewer isn't asked about what it decided. So nobody would notice a case that a wrong implementation passes. A test specialist looks for those. Where the profile says `Cases only`, it settles by itself the cases of every requirement such a specialist decided or agreed with, or of those the profile names, and the reviewer isn't asked about them.
+
+**It settles** whether the cases would catch an implementation that breaks the statement, which cases to add, change or drop, and, when a component fails one, whether the case follows from the statement.
+
+**It doesn't settle** anything the plan promises: the statement's wording, who may do what, or any item, finding or other half of a decision. A statement that can't be tested as it's worded, or that two people would test differently, goes to the specialist that decided it, not to the reviewer. That specialist never sees a case, so the question to it is about the statement alone.
+
+- It's an independent agent that wrote neither the cases nor the plan, on a different model from their author's when one is available.
+- It works in the solution folder and reads the cases it was asked about. It changes no file: it says what is weak and what would catch it, the planner corrects the cases, and it looks again until it's satisfied. Nothing is built on them before that.
+- Its report quotes cases, so it goes to the planner only. Everyone else gets requirement names and counts.
+- The planner records the result as a [`cases-checked` block](references/provenance-format.md#cases-checked) on the requirement's entry. It isn't a decision on the requirement, so the entry's origin and the rating stay as they are, and `mark-decided.mjs` refuses it.
+
+For cases the profile doesn't leave to it, or when the profile says `No`, it reports what it finds and the reviewer decides.
 
 ## After the review
 
