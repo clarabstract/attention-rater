@@ -32,8 +32,6 @@ The reviewer changed a factor on the review page. Logged when the calling skill 
 
 An acceptance failure, finding or bug traced to an item rated below Review. Written by whichever thread traces it.
 
-**Proposed:** the design names this entry but doesn't give its fields. This shape is the default and easy to change:
-
 ```json
 {"date":"2026-12-06","scope":"room-booking","skill":"solution-planner","item":"requirements.bookings.no-overlap","kind":"miss","level":"skip","source":"acceptance","what":"acceptance failed on this requirement"}
 ```

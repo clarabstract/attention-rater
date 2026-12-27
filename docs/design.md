@@ -1,6 +1,6 @@
 # Attention rater: design
 
-Status: agreed in discussion with Clara on 2026-12-03 (Vancouver time). Not yet built, and nothing in any skill has changed. Sections marked **Proposed** were not discussed and still need her OK.
+Status: agreed in discussion with Clara on 2026-12-03 (Vancouver time). Built since. What it left open, and the parts marked **Proposed** below, were settled on 2026-12-04: see [open-items.md](open-items.md). Where this and SKILL.md or `references/` differ, those are right.
 
 ## What it is
 

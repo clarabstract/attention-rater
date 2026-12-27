@@ -15,6 +15,8 @@ const docOf = (items) => ({ version: 1, reviewer: 'ann', skill: 's', scope: 'p',
 const CASES_ONLY = '| Area | Specialist | Decides alone |\n| --- | --- | --- |\n| Tests | Specialist agent: test adequacy, then me for its findings on any others | Cases only, for what the security specialist decided |\n| Auth | Specialist agent: security | Yes |\n';
 const PROFILE = '| Area | Specialist | Decides alone |\n| --- | --- | --- |\n| Auth | Specialist agent: security | Yes |\n| Tests | Specialist agent: test adequacy, then me | No |\n';
 const alone = decidesAlone(PROFILE);
+// whatever is set on the machine
+const { REVIEWERS_ROOT: _root, REVIEWER: _reviewer, ...ENV } = process.env;
 
 test('what the reviewer decided is Skip, with the other factors and items as they were', () => {
   const doc = docOf({ a: item(), b: item() });
@@ -45,6 +47,33 @@ test('the reviewer deciding it leaves one a specialist has not seen with it, and
   assert.equal(approved.items.waits.route, 'reviewer');
 });
 
+test('a specialist that agreed with the reviewer is done with the item, and no other one is', () => {
+  const doc = docOf({ a: item({ specialist: 'security', route: 'specialist:security' }) });
+  const mark = (review) => markDecided(doc, 'a', { origin: 'told', quote: 'q', 'specialist-review': review }).items.a;
+  const agreed = mark({ specialist: 'Specialist agent: security', outcome: 'agrees', why: 'w' });
+  assert.deepEqual([agreed.level, agreed.specialist, agreed.route], ['skip', null, 'reviewer']);
+  for (const review of [{ specialist: 'privacy', outcome: 'agrees' }, { specialist: 'security', outcome: 'needs-approval' }, { specialist: 'security', outcome: 'cant-decide' }]) {
+    assert.equal(mark(review).route, 'specialist:security', JSON.stringify(review));
+  }
+});
+
+test('a decision on a finding counts only for the wording it was made on', () => {
+  const doc = docOf({ 'finding:x': item({ specialist: 'security', route: 'specialist:security' }) });
+  const told = { origin: 'told', quote: 'fix it', of: 'NOW' };
+  const mark = (entry, wording = 'NOW') => markDecided(doc, 'finding:x', entry, { alone, wording }).items['finding:x'];
+  assert.equal(mark(told).level, 'skip');
+  assert.throws(() => mark({ ...told, of: 'BEFORE' }), /another wording/);
+  assert.throws(() => mark({ ...told, of: undefined }), /doesn't say which wording/);
+  assert.throws(() => mark(told, null), /--wording/);
+  const specialist = { origin: 'specialist', specialist: 'security', decision: 'upheld' };
+  assert.equal(mark({ ...specialist, of: 'NOW' }).route, 'reviewer');
+  assert.throws(() => mark({ ...specialist, of: 'BEFORE' }), /another wording/);
+  // the block is about the wording its own `of` names
+  const agrees = (of) => ({ ...told, 'specialist-review': { specialist: 'security', outcome: 'agrees', of } });
+  assert.equal(mark(agrees('NOW')).route, 'reviewer');
+  assert.equal(mark(agrees('BEFORE')).route, 'specialist:security');
+});
+
 test('only what the record says was decided, and nothing added to it', () => {
   const doc = docOf({ a: item() });
   for (const entry of [undefined, { origin: 'own' }, { origin: 'built-on', on: 'b', added: 'x' }]) assert.throws(() => markDecided(doc, 'a', entry), /no decision on a/);
@@ -66,14 +95,16 @@ test('the command: findings need the file they were rated from, as it was then',
   writeFileSync(of, 'findings: []\n');
   writeFileSync(file, JSON.stringify({ ...docOf({ 'finding:x': item({ specialist: 'security' }) }), of: textSum('findings: []\n') }));
   const script = join(dirname(fileURLToPath(import.meta.url)), '../mark-decided.mjs');
-  const run = (...args) => execFileSync(process.execPath, [script, file, '--item', 'finding:x', ...args], { encoding: 'utf8', stdio: 'pipe' });
+  const run = (...args) => execFileSync(process.execPath, [script, file, '--item', 'finding:x', ...args], { encoding: 'utf8', stdio: 'pipe', env: ENV });
   const record = join(dir, 'provenance.yaml');
-  writeFileSync(record, 'finding:x:\n  origin: specialist\n  specialist: security\n  decision: upheld\n  date: 2026-12-24\n');
-  const security = ['--provenance', record, '--reviewers-root', join(dir, 'people')];
+  writeFileSync(record, 'finding:x:\n  origin: specialist\n  specialist: security\n  decision: upheld\n  date: 2026-12-24\n  of: NOW\n');
+  const security = ['--provenance', record, '--wording', 'NOW', '--reviewers-root', join(dir, 'people')];
   const before = readFileSync(file, 'utf8');
   assert.throws(() => run(...security), /--of/);
   assert.throws(() => run('--of', of), /usage/);
-  assert.throws(() => run('--of', of, '--provenance', record), /--reviewers-root/);
+  assert.throws(() => run('--of', of, '--wording', 'NOW', '--provenance', record), /--reviewers-root/);
+  assert.throws(() => run('--of', of, '--provenance', record, '--reviewers-root', join(dir, 'people')), /--wording/);
+  assert.throws(() => run('--of', of, ...security, '--wording', 'OTHER'), /another wording/);
   writeFileSync(of, 'findings: [changed]\n');
   assert.throws(() => run('--of', of, ...security), /rated again/);
   assert.equal(readFileSync(file, 'utf8'), before);
@@ -94,4 +125,24 @@ test('"Cases only" never lets a test specialist settle an item', () => {
   const withBlock = mark({ 'cases-checked': { by: 'test-adequacy', outcome: 'adequate', of: 'x' } });
   assert.deepEqual(withBlock, mark({}));
   assert.doesNotMatch(JSON.stringify(withBlock), /test-adequacy/);
+});
+
+test('the command takes the reviewers root from REVIEWERS_ROOT, and the flag over it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mark-'));
+  mkdirSync(join(dir, 'people/ann'), { recursive: true });
+  writeFileSync(join(dir, 'people/ann/profile.md'), PROFILE);
+  const file = join(dir, 'attention.json');
+  const text = JSON.stringify(docOf({ a: item({ specialist: 'security' }) }));
+  const record = join(dir, 'provenance.yaml');
+  writeFileSync(record, 'a:\n  origin: specialist\n  specialist: security\n  decision: tokens rotate\n');
+  const script = join(dirname(fileURLToPath(import.meta.url)), '../mark-decided.mjs');
+  const run = (root, ...args) => {
+    writeFileSync(file, text);
+    return execFileSync(process.execPath, [script, file, '--item', 'a', '--provenance', record, ...args], { encoding: 'utf8', stdio: 'pipe', env: { ...ENV, ...(root === null ? {} : { REVIEWERS_ROOT: root }) } });
+  };
+  const people = join(dir, 'people');
+  assert.equal(run(people), 'a: skip\n');
+  assert.equal(run(join(dir, 'nowhere'), '--reviewers-root', people), 'a: skip\n');
+  assert.throws(() => run(null), /REVIEWERS_ROOT/);
+  assert.throws(() => run(''), /REVIEWERS_ROOT/);
 });

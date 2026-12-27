@@ -4,7 +4,9 @@ What the rater writes, and what the review viewer's adapter reads to draw the le
 
 Findings of a review (spec-reviewer's) have a ratings file of their own, `review/findings-attention.json`, in the same shape, with each item keyed `finding:<id>`. It isn't in `review/attention.json` because the findings come and go with each review run and git leaves them out, while the contract's ratings are committed: one file would either publish ratings of weaknesses nobody has fixed yet, or lose one kind when the other is written.
 
-**Proposed** location and format, not agreed yet: `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the scripts need no YAML library. Both choices are easy to change: the path is a rater input, and the shape maps one-to-one onto YAML.
+Everything else is rated in `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the script that checks it needs no YAML library.
+
+The file holds every item of the plan or contract, each time it's written. When only some were rated again, the others are carried over as they were. An item that isn't in it counts as not rated.
 
 The planner's notes are rated here too, keyed `notes.<key>`. It replaces item and note levels in the planner's `presentation.yaml`, because the popup needs every factor's value and reason.
 
@@ -26,7 +28,7 @@ Each item:
 
 | Field | Written by | Holds |
 | --- | --- | --- |
-| `factors.decided` | rater | `value`: yes / partly / no. `origin`: from the provenance record (`told`, `built-on`, `own`, `from-solution`, `specialist`). `quote` and `date` for `told`, `on` for `built-on`, `requirements` for `from-solution`. `why` |
+| `factors.decided` | rater | `value`: yes / partly / no. `origin`: from the provenance record (`told`, `built-on`, `own`, `from-solution`, `specialist`). `quote` (required, `apply-rule.mjs` refuses a `told` without one) and `date` for `told`, `on` for `built-on`, `requirements` for `from-solution`. `why` |
 | `factors.uncertainty` | rater | `value`: high / medium / low. `why`. Shown on the page, never editable |
 | `factors.impact` | rater | `value`, `why` |
 | `factors.leverage` | rater | `value`, `why`. Shown as "reviewer leverage" in full |

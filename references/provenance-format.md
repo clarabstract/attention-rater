@@ -7,7 +7,7 @@ Every skill that writes reviewable items records each item's origin **when it wr
 | Writer | File | Keyed by |
 | --- | --- | --- |
 | solution-planner | `review/provenance.yaml` in the solution folder | the item's reference from `spec/`, such as `requirements.bookings.no-overlap` or `solution-spec.components.booking-store`; a note in the presentation is `notes.<key>` |
-| spec-component | `review/provenance.yaml` at the package root | export name for a library; entity or operation path for a service |
+| spec-component | `review/provenance.yaml` at the package root | export name for a library; entity or operation path for a service; `<section>.<name>` for a script or a skill, such as `exit-codes.2` or `promises.confirms-title`; an item's path in `spec/ui.yaml` or `spec/workflow.yaml` for a UI or a workflow |
 | whoever applies a finding's decision in a package | the package's `review/findings-provenance.yaml` while the finding is open, then its `review/provenance.yaml` | `finding:<id>`, the finding's id in `review/findings.yaml` (see [Findings](#findings)) |
 | code (later) | not decided | |
 
@@ -27,7 +27,7 @@ YAML, one entry per item.
 | `built-on` | The agent extended a decision | `on`: the key of the entry it builds on. `added`: what the agent added, in one line |
 | `own` | The agent decided it, or part of it, alone | `added` (spec-component): what the agent decided, in one line, when the rest of the item comes from its requirements |
 | `from-solution` | (spec-component only) It says nothing beyond the plan's slices | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
-| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line. `why`: one line. `checked`: a list of what it looked at. `date` |
+| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line, at most 200 characters, because `mark-decided.mjs` copies it into the ratings and refuses a longer one. `why`: one line. `checked`: a list of what it looked at. `date` |
 
 ```yaml
 requirements.bookings.no-overlap:
@@ -111,7 +111,32 @@ requirements.access.session-expiry:
     date: 2026-12-07
 ```
 
-`by` is the test specialist's name, never the specialist that decided the requirement, or `reviewer` when the reviewer settled the cases. `outcome` is `adequate` (nothing needed changing) or `corrected`. `of` is the sum of the wording and cases that were checked, as solution-planner's `scripts/unchecked-cases.mjs` prints it: once either changes, the check no longer counts. The block never says what was weak or what a case holds.
+`by` is the test specialist's name, never the specialist that decided the requirement, or `reviewer` when the reviewer settled the cases. With `by: reviewer` the block also has `quote`: what they said, in their words, short and without case text. A `cases-checked` block that names the reviewer and quotes nothing is only an agent's claim. `outcome` is `adequate` (nothing needed changing) or `corrected`. `of` is the sum of the wording and cases that were checked, as solution-planner's `scripts/unchecked-cases.mjs` prints it: once either changes, the check no longer counts. The block never says what was weak or what a case holds.
+
+```yaml
+  cases-checked:
+    by: reviewer
+    quote: "fine as they are now"
+    outcome: adequate
+    of: 4gitJDxBLrw3UyVv
+    date: 2026-12-07
+```
+
+### Handed back after the third look
+
+When the cases are still weak after the third look, and the specialist that decided the requirement hands it back instead of rewording it, nobody has decided it any more. An entry with origin `specialist` becomes `own`. A `told` one stays `told`, with its quote. Either way it has a `specialist-review` block with `outcome: cant-decide` ([below](#specialist-couldnt-decide)), whose `why` says that no cases could be settled for the statement, and never what was weak. It has no `cases-checked` block until the cases are settled:
+
+```yaml
+requirements.access.session-expiry:
+  origin: own
+  specialist-review:
+    specialist: security
+    outcome: cant-decide
+    why: no cases could be settled for the statement as it is worded
+    date: 2026-12-08
+```
+
+The item is rated again, comes back as Review, and the reviewer settles it. Their decision is a `told` entry like any other, and a `cases-checked` block with `by: reviewer` says what they settled about the cases.
 
 ## Findings
 

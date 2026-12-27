@@ -55,6 +55,7 @@ export function checkItem(ref, item) {
   const d = f.decided;
   if (d && typeof d === 'object') {
     if (!ORIGINS.includes(d.origin)) errors.push(`${ref}: decided origin must be one of ${ORIGINS.join(' / ')}`);
+    if (d.origin === 'told' && !(typeof d.quote === 'string' && d.quote.trim())) errors.push(`${ref}: decided is told but has no quote of the words that decided it`);
     for (const p of quoteProblems(d.quote)) errors.push(`${ref}: decided quote ${p}`);
     if (d.value === 'yes' && d.origin === 'own') errors.push(`${ref}: decided is yes but origin is own`);
     if (d.value === 'no' && d.origin !== 'own') errors.push(`${ref}: decided is no but origin is ${d.origin} (use partly if the agent added to it)`);

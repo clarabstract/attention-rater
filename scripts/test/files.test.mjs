@@ -37,6 +37,19 @@ test('applyRule rejects a told decision rated no, and an own decision rated yes'
   assert.match(applyRule(doc).errors.join('\n'), /decided is yes but origin is own/);
 });
 
+test('a told decision needs a quote of what the person said', () => {
+  const doc = example();
+  const item = Object.values(doc.items)[0];
+  for (const quote of [undefined, null, '', '  ', 25]) {
+    item.factors.decided = { value: 'yes', origin: 'told', quote, why: 'x' };
+    assert.match(applyRule(doc).errors.join('\n'), /decided is told but has no quote/);
+  }
+  item.factors.decided = { value: 'partly', origin: 'told', why: 'x' };
+  assert.match(applyRule(doc).errors.join('\n'), /has no quote/, 'partly decided needs it too');
+  item.factors.decided = { value: 'partly', origin: 'told', quote: 'cap it', why: 'x' };
+  assert.deepEqual(applyRule(doc).errors, []);
+});
+
 test('reasons that look like case text are refused', () => {
   assert.deepEqual(whyProblems('No source cited for the retry count'), []);
   assert.deepEqual(whyProblems('When rooms move, the agent guessed'), []);

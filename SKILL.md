@@ -13,7 +13,7 @@ The design, and why it's this way, is in [docs/design.md](docs/design.md). You d
 
 ## You are independent
 
-You are not the agent that wrote the items, and you don't take its word for anything.
+You are not the agent that wrote the items, and you don't take its word for anything. Whoever starts you runs you on a different model from the one that wrote them whenever one is available.
 
 - **Never read chat or session transcripts.** What the person decided reaches you only through the provenance record.
 - **Judge agent uncertainty yourself.** Agents are more often wrongly confident than openly unsure, so look for the signs actively (below). A writer saying it's confident is not evidence.
@@ -30,7 +30,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 | Reviewer | A reviewers root and a reviewer name. Their folder holds `profile.md` and `calibration.jsonl`. Flags `--reviewers-root` / `--reviewer`, or `REVIEWERS_ROOT` / `REVIEWER`. There is no default: if you weren't given them, stop and say so |
 | Output | Where to write the ratings file. Default: `review/attention.json` in the folder under review, except for a reviewer's findings (`finding:<id>`): those always go in a file of their own, `review/findings-attention.json`, made with `--of`, whatever the caller says, and never in `review/attention.json`, where a page ignores them. Format: [references/ratings-format.md](references/ratings-format.md). You write it and don't commit it: the calling skill commits it with the provenance record |
 | Rated from | Only when the items come from a file that is replaced from run to run, such as spec-reviewer's `review/findings.yaml`: that file, and each finding's sum, as the `findings` command prints it (`[of ...]`). Before reading anything from it, run `node scripts/apply-rule.mjs --of <file>` and keep the sum it prints |
-| Previous ratings | Optional. The last ratings file, when re-rating after a change. Items whose text and provenance didn't change keep their factors |
+| Previous ratings | Optional. The last ratings file, when re-rating after a change. If you aren't given one and the output file is already there, use that. Items whose text and provenance didn't change keep their factors, and [the new file holds them too](#the-whole-list-every-time). Never for a reviewer's findings: those are all rated afresh after every review run |
 
 ## Flow
 
@@ -53,7 +53,7 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
    **A reviewer's finding** (`finding:<id>`, from spec-reviewer's `review/findings.yaml`) is rated as the fix it asks for, not as the mistake it reports. Severity is the reviewer's view of the harm: evidence for impact, never a rating by itself. Read what it cites, what it breaks and that item's provenance entry.
 
-     - **Already decided:** its own entry (`finding:<id>`) in `review/findings-provenance.yaml` or the provenance record, when it has one whose `of` is the finding's sum as the caller gave it to you; with no sum given, or another, the entry doesn't count: one about an earlier wording says nothing of this one. Origin `specialist` only from such an entry: that a specialist decided the item the finding is about is `from-solution` or `told`, as that item's own entry has it, and otherwise `own`. Else what settles the fix: the approved contract, a requirement or the person's own words. **Yes** when they leave one way to fix it, with the origin of what settles it (`told` for the person's words, quoted, or a contract they approved; `from-solution`, with the requirements, for a slice). **Partly** when part of the fix is still a choice. **No**, origin `own`, when nothing settles it. A finding that says something the person decided is wrong is never yes.
+     - **Already decided:** its own entry (`finding:<id>`) in `review/findings-provenance.yaml` or the provenance record, when it has one whose `of` is the finding's sum as the caller gave it to you; with no sum given, or another, the entry doesn't count: one about an earlier wording says nothing of this one. Origin `specialist` only from such an entry: that a specialist decided the item the finding is about is `from-solution` or `told`, as that item's own entry has it, and otherwise `own`. Else what settles the fix: the approved contract, a requirement or the person's own words. **Yes** when they leave one way to fix it, with the origin of what settles it (`told` for the person's words or a contract they approved, with the words that settle it as the `quote` either way; `from-solution`, with the requirements, for a slice). **Partly** when part of the fix is still a choice. **No**, origin `own`, when nothing settles it. A finding that says something the person decided is wrong is never yes.
      - **Agent uncertainty:** whether the finding is right, and whether it's clear what to change.
      - **Impact** and **reviewer leverage:** of the change the fix makes to what people or callers get. A change to a plan is a change to what gets built.
 
@@ -73,7 +73,9 @@ You are not the agent that wrote the items, and you don't take its word for anyt
 
 5. **Write the ratings file** with the factors and `specialist` only, then run `node scripts/apply-rule.mjs <file>` (with `--of <file> --sum <the sum>` when the caller names one to rate from). If it says the file changed meanwhile, start over on the file as it is. It checks the file, fills in `level`, `route` and `step`, and prints the counts. Fix anything it rejects and run it again. Never write levels by hand.
 
-6. **Report to the caller**, briefly: the counts; the Review items by reference, highest impact first; items routed to each specialist; items with no provenance entry; items that add something their entry doesn't say, each with what it adds; choices that leave out or misstate what they trade, each with the missing fact; and any pattern from the log that suggests the rule is wrong. Nothing else, and no case content.
+   <a id="the-whole-list-every-time"></a>**The file holds the whole list every time,** not only what you were asked to rate this time: the callers read an item that isn't in it as not rated. Keep the entries of the items you weren't asked about as they are in the previous ratings, and drop those of items that are gone from the plan or contract.
+
+6. **Report to the caller**, briefly: the counts; the Review items by reference, highest impact first; items routed to each specialist; items with no provenance entry; items that add something their entry doesn't say, each with what it adds; choices that leave out or misstate what they trade, each with the missing fact; that more than about one in five items came out Review, if they did, because it usually means the writer should have asked more questions first; and any pattern from the log that suggests the rule is wrong. Nothing else, and no case content.
 
 ## The rule, for reference
 
@@ -84,7 +86,7 @@ You don't apply it, but you should know what your factors do. Checked top to bot
 3. Agent uncertainty medium: **Review** if reviewer leverage is high, otherwise **Maybe**.
 4. Agent uncertainty low: **Review** if impact and reviewer leverage are both high, **Maybe** if impact is medium and reviewer leverage high, otherwise **Skip**.
 
-A specialist named on an item routes it to that specialist whatever the level. There's no cap on Review items: a cap would hide what the agent genuinely doesn't know. If more than about one in five items come out Review, say so in your report: it usually means the writer should have asked more questions first.
+A specialist named on an item routes it to that specialist whatever the level. There's no cap on Review items: a cap would hide what the agent genuinely doesn't know. If more than about one in five items come out Review, your report says so.
 
 ## Specialist review
 
@@ -92,7 +94,7 @@ For the orchestrator or the calling skill, whichever runs it when items are rout
 
 **A specialist that decides alone is the review.** Nothing waits for the reviewer:
 
-- Start it as soon as items are routed to it, as an independent agent that didn't write them. Don't ask the reviewer about a routed item, or present it as theirs to decide, while the specialist is looking.
+- Start it as soon as items are routed to it, as an independent agent that didn't write them, on a different model from their author's whenever one is available. Don't ask the reviewer about a routed item, or present it as theirs to decide, while the specialist is looking.
 - It decides the whole item, policy half included (who may see or do what). Not being sure isn't a reason to hand an item back: it takes the safer option, and between equally safe ones the easier to undo.
 - The writing agent changes the item to match the decision and carries on.
 - It returns the decision, the reasons and what it checked, and writes no files. The caller records them in the provenance record ([the `specialist` origin](references/provenance-format.md#specialist)), so the reviewer can audit it later. The reviewer gets one line saying how many items were decided and where the record is.
@@ -129,7 +131,9 @@ A specialist that decides alone never sees the test cases, and the reviewer isn'
 **It doesn't settle** anything the plan promises: the statement's wording, who may do what, or any item, finding or other half of a decision. A statement that can't be tested as it's worded, or that two people would test differently, goes to the specialist that decided it, not to the reviewer. That specialist never sees a case, so the question to it is about the statement alone.
 
 - It's an independent agent that wrote neither the cases, the plan nor the component they test, and isn't the specialist that decided the requirement. It runs on a different model from their author's when one is available.
-- It works in the solution folder and reads the cases it was asked about. It changes no file: it names the wrong implementation that would pass and never words the case, the planner corrects the cases, and it looks again until it's satisfied. Nothing is built on them before that.
+- It works in the solution folder and reads the cases it was asked about. It changes no file: it names the wrong implementation that would pass and never words the case, the planner corrects the cases, and it looks again until it's satisfied or has looked three times. Nothing is built on them before they're settled.
+- Correcting a case between looks doesn't start the count again. A reworded statement does, because its cases are checked afresh, and so does a case reworded after they were settled.
+- Cases still weak after the third look mean the statement is the trouble. It goes to the specialist that decided it, by the requirement's name only, which rewords it or hands the requirement back as a conflict it can't resolve. [What the record says then](references/provenance-format.md#handed-back-after-the-third-look). The reviewer settles that one.
 - Its report quotes cases, so it goes to the planner only. Everyone else gets requirement names and counts.
 - The planner records the result as a [`cases-checked` block](references/provenance-format.md#cases-checked) on the requirement's entry. It isn't a decision on the requirement, so the entry's origin and the rating stay as they are, and `mark-decided.mjs` ignores it.
 
@@ -149,9 +153,9 @@ node scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> 
 node scripts/mark-decided.mjs <ratings.json> --item <ref> --provenance <the provenance record> [--reviewers-root <root>]
 ```
 
-The provenance entry comes first: the script takes the words from it, and refuses an item with no decision there. `--reviewers-root` is for one a specialist decided. It needs `npm install` run once in `scripts/`.
+The provenance entry comes first: the script takes the words from it, and refuses an item with no decision there. `--reviewers-root`, or `REVIEWERS_ROOT`, is for one a specialist decided. It needs `npm install` run once in `scripts/`.
 
-It's for an item that now says what was decided and nothing more. Nothing but you checks that, so when in doubt have it rated. If applying the decision added something nobody decided (they said "cap it", and the caller chose 50), the item goes in the next batch you rate. A reviewer's finding needs `--of <findings file>` too. One a specialist decided needs neither: the page and the `findings` command read that from its entry.
+It's for an item that now says what was decided and nothing more. Nothing but you checks that, so when in doubt have it rated. If applying the decision added something nobody decided (they said "cap it", and the caller chose 50), the item goes in the next batch you rate. A reviewer's finding needs `--of <findings file>` and `--wording <sum>` too, the sum being the one the `findings` command prints for it now (`[of ...]`): a decision whose own `of` is another counts for nothing, and is refused. One a specialist decided needs no marking at all: the page and the `findings` command read that from its entry.
 
 When the specialist can't decide, the caller adds a `specialist-review` block to the item's entry instead and runs you again on what was handed back, together, and the item comes back to the reviewer. When the specialist decided but something holds the decision for the reviewer's approval, the caller records that as `outcome: needs-approval` ([provenance format](references/provenance-format.md#specialist-decided-not-approved-yet)), so the review page doesn't say the specialist is still to come.
 

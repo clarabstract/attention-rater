@@ -3,12 +3,17 @@
 // again: the reviewer decided it, or a specialist that decides alone did. The
 // other factors stay as the rater judged them; the rule gives the new level.
 //
-//   node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <file>]
+//   node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <file> --wording <sum>]
 //
 // --provenance: the record that says who decided it, written first. The words
 //   and the date come from there. `told` with a quote is the reviewer's own
-//   decision; `specialist` needs --reviewers-root, for the reviewer's profile.
-// --of: for a reviewer's finding, the findings file it was rated from.
+//   decision; `specialist` needs --reviewers-root (or REVIEWERS_ROOT), for the
+//   reviewer's profile.
+// --of, --wording: both for a reviewer's finding, and needed for one: the
+//   findings file it was rated from, and the sum of the finding's wording now,
+//   as the review page's `findings` command prints it (`[of <sum>]`). The
+//   page's package owns how that sum is made, so it's handed over, not worked
+//   out here.
 //
 // Only for an item that now goes no further than the decision. One that adds
 // something nobody decided, or was reworded for another reason, goes back to
@@ -17,7 +22,8 @@
 // Refused, with nothing written: an item with no rating, or no decision in the
 // record; an entry with `added`, which says it goes further; a specialist the
 // item wasn't routed to, or that the ratings' reviewer's profile doesn't say
-// decides alone; ratings made from another version of the findings file.
+// decides alone; ratings made from another version of the findings file; a
+// decision on a finding whose `of` isn't the wording given.
 
 import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,12 +49,19 @@ export function decidesAlone(profile) {
 }
 
 // `doc` with item `ref` decided, as `entry`, its provenance entry, says. Throws
-// when it can't be. `alone`: decidesAlone's set.
-export function markDecided(doc, ref, entry, { alone = new Set() } = {}) {
+// when it can't be. `alone`: decidesAlone's set. `wording`: for a finding, the
+// sum of its wording now.
+export function markDecided(doc, ref, entry, { alone = new Set(), wording = null } = {}) {
   const old = Object.hasOwn(doc?.items ?? {}, ref) ? doc.items[ref] : null;
   if (!old?.factors) throw new Error(`${ref} has no rating: have it rated`);
   if (!['told', 'specialist'].includes(entry?.origin)) throw new Error(`the provenance record has no decision on ${ref}: record who decided it first`);
   if (entry.added) throw new Error(`the provenance record says ${ref} adds something to what was decided: have it rated`);
+  const finding = ref.startsWith('finding:');
+  if (finding) {
+    if (!wording) throw new Error(`${ref} is a reviewer's finding: give the sum of its wording now with --wording`);
+    if (!entry.of) throw new Error(`the provenance record doesn't say which wording of ${ref} was decided on (its of), so the decision doesn't count`);
+    if (String(entry.of) !== wording) throw new Error(`the decision on ${ref} was made on another wording of it, so it doesn't count`);
+  }
   const { specialistReview, ...item } = old;
   const date = entry.date instanceof Date ? entry.date.toISOString().slice(0, 10) : entry.date;
   const by = { origin: entry.origin, ...(date ? { date: String(date) } : {}) };
@@ -60,9 +73,10 @@ export function markDecided(doc, ref, entry, { alone = new Set() } = {}) {
     item.factors = { ...old.factors, decided: { value: 'yes', ...by, why: String(entry.decision).trim() } };
   } else {
     if (!entry.quote) throw new Error(`the provenance record has no quote of the reviewer's words on ${ref}`);
-    // one the specialist hasn't looked at yet still goes to it
+    // one the specialist hasn't looked at yet, as it reads now, still goes to it
     const looked = entry['specialist-review'];
-    if (specialistReview || (looked?.outcome === 'decided' && old.specialist && key(looked.specialist) === key(old.specialist))) item.specialist = null;
+    const done = ['decided', 'agrees'].includes(looked?.outcome) && old.specialist && key(looked.specialist) === key(old.specialist) && (!finding || String(looked.of) === wording);
+    if (specialistReview || done) item.specialist = null;
     item.factors = { ...old.factors, decided: { value: 'yes', quote: String(entry.quote).trim(), ...by, why: 'The reviewer decided it' } };
   }
   const next = { ...doc, items: { ...doc.items, [ref]: item } };
@@ -72,12 +86,12 @@ export function markDecided(doc, ref, entry, { alone = new Set() } = {}) {
 }
 
 function main(argv) {
-  const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file>]';
+  const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file> --wording <sum>]';
   let v;
   let files;
   try {
     const str = { type: 'string' };
-    ({ values: v, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { item: str, provenance: str, 'reviewers-root': str, of: str } }));
+    ({ values: v, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { item: str, provenance: str, 'reviewers-root': str, of: str, wording: str } }));
   } catch (e) {
     console.error(`${e.message}\n${usage}`);
     return 2;
@@ -89,11 +103,13 @@ function main(argv) {
   try {
     const doc = JSON.parse(readFileSync(files[0], 'utf8'));
     if (v.item.startsWith('finding:') && !v.of) throw new Error(`${v.item} is a reviewer's finding: name the findings file with --of`);
+    if (v.item.startsWith('finding:') && !v.wording) throw new Error(`${v.item} is a reviewer's finding: give the sum of its wording now with --wording`);
     if (v.of && doc.of !== textSum(readFileSync(v.of, 'utf8'))) throw new Error(`the ratings weren't made from ${v.of} as it is now: have it rated again`);
     const entry = parse(readFileSync(v.provenance, 'utf8'))?.[v.item];
-    if (entry?.origin === 'specialist' && !v['reviewers-root']) throw new Error('a specialist decided it: --reviewers-root is needed, for the reviewer\u2019s profile');
-    const alone = entry?.origin === 'specialist' ? decidesAlone(readFileSync(join(v['reviewers-root'], String(doc.reviewer), 'profile.md'), 'utf8')) : undefined;
-    const next = markDecided(doc, v.item, entry, { alone });
+    const root = v['reviewers-root'] ?? process.env.REVIEWERS_ROOT;
+    if (entry?.origin === 'specialist' && !root) throw new Error('a specialist decided it: --reviewers-root or REVIEWERS_ROOT is needed, for the reviewer\u2019s profile');
+    const alone = entry?.origin === 'specialist' ? decidesAlone(readFileSync(join(root, String(doc.reviewer), 'profile.md'), 'utf8')) : undefined;
+    const next = markDecided(doc, v.item, entry, { alone, wording: v.wording });
     writeFileSync(files[0], JSON.stringify(next, null, 2) + '\n');
     const { level, route } = next.items[v.item];
     console.log(`${v.item}: ${level}${route === 'reviewer' ? '' : `, still with ${route}`}`);
