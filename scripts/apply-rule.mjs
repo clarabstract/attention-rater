@@ -37,6 +37,9 @@ const CASES = [
   new RegExp(`${CLAUSE}given\\b${TO}\\bwhen\\b${TO}\\bthen\\b`, 'iu'), // all three, in order
 ];
 
+const REWORD = ": say it in other words, without the case's steps";
+const CUT = ': cut the quote to the words that carry the decision'; // they are the reviewer's, so never reworded
+
 // Reasons are one line each and never carry case text. This can't prove the
 // second, but it catches the usual ways case text leaks in.
 export function whyProblems(why) {
@@ -44,13 +47,13 @@ export function whyProblems(why) {
   if (typeof why !== 'string' || why.trim() === '') return ['missing'];
   if (/[\r\n]/.test(why)) problems.push('more than one line');
   if (why.length > WHY_MAX) problems.push(`longer than ${WHY_MAX} characters`);
-  if (CASES.some((c) => c.test(why))) problems.push('reads like a test case (Given ... When/Then)');
-  if (/\b(Scenario|Examples):/.test(why)) problems.push('mentions a Gherkin scenario');
+  if (CASES.some((c) => c.test(why))) problems.push(`reads like a test case (Given ... When/Then)${REWORD}`);
+  if (/\b(Scenario|Examples):/.test(why)) problems.push(`mentions a Gherkin scenario${REWORD}`);
   return problems;
 }
 
 // A reviewer's quote may run longer than a reason, but carries no case either.
-const quoteProblems = (quote) => whyProblems(quote).filter((p) => p.startsWith('reads like') || p.startsWith('mentions'));
+const quoteProblems = (quote) => whyProblems(quote).filter((p) => p.endsWith(REWORD)).map((p) => p.replace(REWORD, CUT));
 
 export function checkItem(ref, item) {
   const errors = [];

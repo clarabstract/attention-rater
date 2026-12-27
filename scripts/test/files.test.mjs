@@ -73,6 +73,17 @@ test('a quote with a test case in it is refused, over several lines or in lower 
   assert.ok(whyProblems('given a booked room, when it is booked again, then refuse').length);
 });
 
+test('a refusal for case text says what to do about it', () => {
+  // an ordinary sentence the check takes for a case
+  const said = 'Given we have no other users, when in doubt pick the simple one and then move on';
+  for (const quote of [said, 'Scenario: a booked room']) assert.match(quoteErrors(quote), /: cut the quote to the words that carry the decision$/, quote);
+  assert.equal(quoteErrors('when in doubt pick the simple one'), '', 'and cutting it is enough');
+  const reworded = /: say it in other words, without the case's steps$/;
+  assert.match(whyProblems(said).join(), reworded, 'a reason is no quote');
+  const miss = missEntry({ scope: 'room-booking', skill: 'solution-planner', item: 'requirements.bookings.no-overlap', level: 'skip', source: 'bug', what: said });
+  assert.match(validateEntry(miss).join(), reworded);
+});
+
 test('ordinary sentences with given, when or then in them are not taken for a test case', () => {
   for (const text of [
     'when a booking is cancelled, tell the owner',

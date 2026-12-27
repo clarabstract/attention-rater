@@ -83,7 +83,7 @@ test('only what the record says was decided, and nothing added to it', () => {
 
 test('an unrated item, and a quote that reads like a case, are refused', () => {
   assert.throws(() => markDecided(docOf({}), 'a', { origin: 'told', quote: 'q' }), /no rating/);
-  assert.throws(() => markDecided(docOf({ a: item() }), 'a', { origin: 'told', quote: 'Given a room When booked Then refuse' }), /test case/);
+  assert.throws(() => markDecided(docOf({ a: item() }), 'a', { origin: 'told', quote: 'Given a room When booked Then refuse' }), /test case.*: cut the quote to the words that carry the decision/);
 });
 
 test('the command: findings need the file they were rated from, as it was then', () => {
