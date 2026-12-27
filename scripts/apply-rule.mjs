@@ -19,7 +19,7 @@
 // or the file breaks the format. Format: references/ratings-format.md.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
 
@@ -146,6 +146,9 @@ function main(argv) {
   return 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// The real path, so it also runs when started through a link to the
+// skill's folder.
+const startedAs = process.argv[1] && existsSync(process.argv[1]) ? realpathSync(process.argv[1]) : '';
+if (startedAs && import.meta.url === pathToFileURL(startedAs).href) {
   process.exitCode = main(process.argv.slice(2));
 }

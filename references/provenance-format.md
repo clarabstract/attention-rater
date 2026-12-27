@@ -111,7 +111,7 @@ requirements.access.session-expiry:
     date: 2026-12-07
 ```
 
-`outcome` is `adequate` (nothing needed changing) or `corrected`. `of` is the sum of the wording and cases that were checked, as solution-planner's `scripts/unchecked-cases.mjs` prints it: once either changes, the check no longer counts. The block never says what was weak or what a case holds.
+`by` is the test specialist's name, never the specialist that decided the requirement, or `reviewer` when the reviewer settled the cases. `outcome` is `adequate` (nothing needed changing) or `corrected`. `of` is the sum of the wording and cases that were checked, as solution-planner's `scripts/unchecked-cases.mjs` prints it: once either changes, the check no longer counts. The block never says what was weak or what a case holds.
 
 ## Findings
 

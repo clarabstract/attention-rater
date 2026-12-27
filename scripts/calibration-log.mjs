@@ -18,7 +18,7 @@
 // Reviewers root and reviewer come from the flags, else REVIEWERS_ROOT and
 // REVIEWER. There's no default path: without them the command refuses.
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LEVELS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
@@ -181,6 +181,9 @@ function main(argv) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// The real path, so it also runs when started through a link to the
+// skill's folder.
+const startedAs = process.argv[1] && existsSync(process.argv[1]) ? realpathSync(process.argv[1]) : '';
+if (startedAs && import.meta.url === pathToFileURL(startedAs).href) {
   process.exitCode = main(process.argv.slice(2));
 }
