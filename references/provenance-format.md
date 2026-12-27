@@ -42,7 +42,7 @@ solution-spec.components.booking-store:
   origin: own
 ```
 
-An `own` or `built-on` entry in a package also has `gets`, `costs` and `alternative` (`text`, `gets`, `costs`) when the reviewer is asked to look at it: what the choice buys them, what it costs them, and the closest alternative in the same terms. spec-component's SKILL.md says how to write them. A plan's choices have them in the presentation's note instead.
+An `own` or `built-on` entry in a package also has `title` (the decision in at most ten words), `gets`, `costs` and `alternative` (`text`, `gets`, `costs`) when the reviewer is asked to look at it: what the choice buys them, what it costs them, and the closest alternative in the same terms. spec-component's SKILL.md says how to write them. A plan's choices have them in the presentation's note instead.
 
 For a plan's note, `background` can hold how the choice came about: the finding or review behind it, and options that were refused and why. The page doesn't show it. Whoever answers the reviewer's questions reads it here.
 
