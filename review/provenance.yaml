@@ -1,4 +1,4 @@
-# Where each item of spec/contract.md came from. Format:
+# Where each item of the contract came from. Format:
 # references/provenance-format.md
 
 arguments.items:
@@ -24,10 +24,10 @@ arguments.rated-from:
   added: "findings come with the file they were read from and a sum of their wording, and a decision counts only for that wording"
 arguments.previous-ratings:
   origin: own
-  added: "an item that didn't change keeps its factors"
+  added: "the file at output does when none is given, an item that didn't change keeps its factors, and findings are always rated afresh"
 outputs.review/attention.json:
   origin: own
-  added: "where the ratings go, what each one holds, and that findings are never in it"
+  added: "where the ratings go, what each one holds, that the file has every item each time, and that findings are never in it"
 outputs.review/findings-attention.json:
   origin: own
   added: "findings are rated in a file of their own, which counts for nothing once the findings change"
@@ -36,13 +36,16 @@ outputs.<reviewers-root>/<reviewer>/calibration.jsonl:
   added: "where the log is, one JSON object a line, only ever added to"
 promises.rates-independently:
   origin: own
-  added: "the writer's word counts for nothing, no chat or transcript is read, and nothing outside what was handed over"
+  added: "the writer's word counts for nothing, no chat or transcript is read, nothing outside what was handed over, and the caller picks the agent and model"
 promises.four-factors:
   origin: own
   added: "which four factors, their values, a reason of one line under 200 characters, and what is always the reviewer's"
 promises.fixed-rule:
   origin: own
   added: "the steps that turn the factors into a level and a route, and that nothing limits how many items are review"
+promises.one-origin-format:
+  origin: own
+  added: "one format for every kind of item, what it covers, and that this skill never writes the record"
 promises.rates-only-additions:
   origin: own
   added: "only what an item adds is rated, whatever its record says, and the report names additions the record leaves out"
@@ -94,7 +97,7 @@ promises.profile-says-who-decides:
   added: "the table and columns of the profile that say it, their values, and how names are compared"
 promises.specialist-decides-alone:
   origin: own
-  added: "it covers who may do what too, takes the safer option when unsure, and didn't write the items"
+  added: "it covers who may do what too, and takes the safer option when unsure"
 promises.specialist-hands-back:
   origin: from-solution
   requirements:
@@ -122,7 +125,10 @@ promises.test-specialist-is-independent:
   added: "it wrote neither the plan nor the component either, isn't the specialist that decided the requirement, and runs on another model when there is one"
 promises.test-specialist-changes-nothing:
   origin: own
-  added: "it changes no file, never words a case, and reports to the planner alone, which records the result"
+  added: "it changes no file, never words a case, and reports to the planner alone, which records the result, with a quote when the reviewer settled the cases"
+promises.three-looks-at-most:
+  origin: own
+  added: "a limit of three looks, what starts the count again, and what happens and is recorded after the third"
 promises.rates-no-code:
   origin: own
   added: "what kinds of item it rates, and that code itself isn't one"
