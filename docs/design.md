@@ -38,7 +38,7 @@ Checked top to bottom. The first step that applies wins.
 - **Skip doesn't wait.** Skip items go ahead without the reviewer. If every item is Skip, nothing waits for them.
 - **Earlier decisions count.** Step 1 covers decisions the person made in an earlier plan or spec too, as long as the provenance record quotes them. An exact match is Skip; it isn't asked again.
 - **Provisional defaults.** When the reviewer is away, an item rated low impact and low agent uncertainty can go ahead on the agent's proposal, recorded as `own` and marked provisional. Overruling it later costs rework on whatever was built on it, so this never applies to anything rated higher.
-- A test specialist the profile marks `Cases only` settles the test cases of what a specialist that decides alone has decided or agreed with, and nothing else. Cases aren't rated items, so the rule never sees them. See "Test cases" in SKILL.md.
+- A test specialist the profile marks `Cases only` settles the test cases of what a specialist that decides alone has decided or agreed with (every such specialist, unless the profile names the ones it covers), and nothing else. Cases aren't rated items, so the rule never sees them. See "Test cases" in SKILL.md.
 - Security: an item routes to the security specialist as the reviewer profile says. If that specialist decides alone, it decides the policy half too (who may do what). Otherwise the policy and usability half is rated by this rule like anything else.
 
 The rule was derived from Clara rating 15 example items. It fits all 15, but it was written to fit them, so the calibration log is what really tests it.

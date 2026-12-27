@@ -122,16 +122,16 @@ The one exception is a specialist whose area is the test cases themselves: it wo
 
 ### Test cases
 
-A specialist that decides alone never sees the test cases, and the reviewer isn't asked about what it decided. So nobody would notice a case that a wrong implementation passes. A test specialist looks for those. Where the profile says `Cases only`, it settles by itself the cases of every requirement such a specialist decided or agreed with, or of those the profile names, and the reviewer isn't asked about them.
+A specialist that decides alone never sees the test cases, and the reviewer isn't asked about what it decided. So nobody would notice a case that a wrong implementation passes. A test specialist looks for those. Where the profile says `Cases only`, it settles by itself the cases of every requirement such a specialist decided or agreed with, and the reviewer isn't asked about them. A profile can narrow that by naming the specialists it covers; the cases of the others stay with the reviewer.
 
-**It settles** whether the cases would catch an implementation that breaks the statement, which cases to add, change or drop, and, when a component fails one, whether the case follows from the statement.
+**It settles** whether the cases would catch an implementation that breaks the statement, which cases to add, change or drop, and, when a component fails one, whether the case follows from the statement. After a failure the reviewer is told the result, by requirement name and never with a case's text: what was wrong (the case, the statement or the code), and whether a case was changed or dropped for it.
 
 **It doesn't settle** anything the plan promises: the statement's wording, who may do what, or any item, finding or other half of a decision. A statement that can't be tested as it's worded, or that two people would test differently, goes to the specialist that decided it, not to the reviewer. That specialist never sees a case, so the question to it is about the statement alone.
 
-- It's an independent agent that wrote neither the cases nor the plan, on a different model from their author's when one is available.
-- It works in the solution folder and reads the cases it was asked about. It changes no file: it says what is weak and what would catch it, the planner corrects the cases, and it looks again until it's satisfied. Nothing is built on them before that.
+- It's an independent agent that wrote neither the cases, the plan nor the component they test, and isn't the specialist that decided the requirement. It runs on a different model from their author's when one is available.
+- It works in the solution folder and reads the cases it was asked about. It changes no file: it names the wrong implementation that would pass and never words the case, the planner corrects the cases, and it looks again until it's satisfied. Nothing is built on them before that.
 - Its report quotes cases, so it goes to the planner only. Everyone else gets requirement names and counts.
-- The planner records the result as a [`cases-checked` block](references/provenance-format.md#cases-checked) on the requirement's entry. It isn't a decision on the requirement, so the entry's origin and the rating stay as they are, and `mark-decided.mjs` refuses it.
+- The planner records the result as a [`cases-checked` block](references/provenance-format.md#cases-checked) on the requirement's entry. It isn't a decision on the requirement, so the entry's origin and the rating stay as they are, and `mark-decided.mjs` ignores it.
 
 For cases the profile doesn't leave to it, or when the profile says `No`, it reports what it finds and the reviewer decides.
 

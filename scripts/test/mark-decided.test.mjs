@@ -89,4 +89,9 @@ test('"Cases only" never lets a test specialist settle an item', () => {
   assert.throws(() => markDecided(doc, 't', { origin: 'specialist', specialist: 'test-adequacy', decision: 'd' }, { alone: only }), /decides alone/);
   // the block that says cases were checked is no decision either
   assert.throws(() => markDecided(doc, 't', { origin: 'own', 'cases-checked': { by: 'test-adequacy', outcome: 'adequate', of: 'x' } }, { alone: only }), /no decision on t/);
+  // and beside a real decision it changes nothing: the decision stays the deciding specialist's
+  const mark = (extra) => markDecided(docOf({ t: item({ specialist: 'security' }) }), 't', { origin: 'specialist', specialist: 'security', decision: 'd', date: '2026-12-24', ...extra }, { alone: only });
+  const withBlock = mark({ 'cases-checked': { by: 'test-adequacy', outcome: 'adequate', of: 'x' } });
+  assert.deepEqual(withBlock, mark({}));
+  assert.doesNotMatch(JSON.stringify(withBlock), /test-adequacy/);
 });
