@@ -1,0 +1,128 @@
+# Where each item of spec/contract.md came from. Format:
+# references/provenance-format.md
+
+arguments.items:
+  origin: own
+  added: "how plan notes and findings are named"
+arguments.provenance:
+  origin: own
+  added: "an item with no entry is rated as one nobody decided, and named in the report"
+arguments.stakes:
+  origin: own
+  added: "impact is judged by the stakes, which for a package come from its slices"
+arguments.reviewers-root:
+  origin: own
+  added: "a folder for each reviewer, an environment variable as the other way to name it, and a stop when neither is given"
+arguments.reviewer:
+  origin: own
+  added: "the name is the folder's name, an environment variable is the other way to give it, and it stops when neither is given"
+arguments.output:
+  origin: own
+  added: "the default file, and that findings always go to a file of their own"
+arguments.rated-from:
+  origin: own
+  added: "findings come with the file they were read from and a sum of their wording, and a decision counts only for that wording"
+arguments.previous-ratings:
+  origin: own
+  added: "an item that didn't change keeps its factors"
+outputs.review/attention.json:
+  origin: own
+  added: "where the ratings go, what each one holds, and that findings are never in it"
+outputs.review/findings-attention.json:
+  origin: own
+  added: "findings are rated in a file of their own, which counts for nothing once the findings change"
+outputs.<reviewers-root>/<reviewer>/calibration.jsonl:
+  origin: own
+  added: "where the log is, one JSON object a line, only ever added to"
+promises.rates-independently:
+  origin: own
+  added: "the writer's word counts for nothing, no chat or transcript is read, and nothing outside what was handed over"
+promises.four-factors:
+  origin: own
+  added: "which four factors, their values, a reason of one line under 200 characters, and what is always the reviewer's"
+promises.fixed-rule:
+  origin: own
+  added: "the steps that turn the factors into a level and a route, and that nothing limits how many items are review"
+promises.rates-only-additions:
+  origin: own
+  added: "only what an item adds is rated, whatever its record says, and the report names additions the record leaves out"
+promises.skips-decided-elsewhere:
+  origin: own
+  added: "a plan's note that is being decided elsewhere is rated low on three factors"
+promises.rates-a-finding-as-its-fix:
+  origin: own
+  added: "a finding is rated on its fix, its severity is only evidence, and one against the reviewer's decision is never decided"
+promises.routes-to-specialists:
+  origin: own
+  added: "how an item names its specialist, when that is cleared, and that one handed back is review for the reviewer"
+promises.reads-the-log:
+  origin: from-solution
+  requirements:
+    - spec-pipeline:requirements.review.ratings-learn
+promises.never-shows-cases:
+  origin: own
+  added: "nothing it writes holds a test case, and the scripts refuse the obvious ones"
+promises.reports-to-its-caller:
+  origin: own
+  added: "what the report lists, and that no program should parse it"
+promises.checks-what-choices-trade:
+  origin: own
+  added: "choices that leave out or misstate what they trade are reported, without a change to any rating, also as a check of its own"
+promises.writes-only-ratings:
+  origin: own
+  added: "a run writes one file, and committing, logging and starting specialists are the caller's"
+promises.scripts-run-anywhere:
+  origin: own
+  added: "where the scripts are, that links work, Node 20, one install for one script, and that anything not named can change"
+promises.apply-rule.mjs:
+  origin: own
+  added: "the command, what it prints, its exit codes and what it refuses"
+promises.mark-decided.mjs:
+  origin: own
+  added: "the command, what it changes and prints, its exit codes and what it refuses"
+promises.calibration-log.mjs miss:
+  origin: own
+  added: "the command, its values, what it prints, its exit codes and what it refuses"
+promises.rule.mjs:
+  origin: own
+  added: "the function a review page rates an item again with, its options, its result and when it throws"
+promises.calibration-log.mjs:
+  origin: own
+  added: "the exports a review page logs corrections with, and which factors a reviewer can correct"
+promises.profile-says-who-decides:
+  origin: own
+  added: "the table and columns of the profile that say it, their values, and how names are compared"
+promises.specialist-decides-alone:
+  origin: own
+  added: "it covers who may do what too, takes the safer option when unsure, and didn't write the items"
+promises.specialist-hands-back:
+  origin: from-solution
+  requirements:
+    - spec-pipeline:requirements.review.security-goes-to-specialist
+promises.hand-back-holds-one-item:
+  origin: own
+  added: "only the item handed back waits, and the rest carries on"
+promises.other-specialists-decide-half:
+  origin: own
+  added: "a specialist that doesn't decide alone settles only how an item works, and the reviewer approves it"
+promises.specialist-answer-recorded:
+  origin: own
+  added: "the caller records the answer and the specialist writes no file, and an item can be sent back once before that"
+promises.specialist-sees-no-cases:
+  origin: own
+  added: "it works from a folder of copies, what that holds, and that this is an instruction and not a barrier"
+promises.test-specialist-settles:
+  origin: own
+  added: "only where the profile says so, that it also settles whether a failed case follows from its statement, and what the reviewer is then told"
+promises.test-specialist-leaves-the-plan:
+  origin: own
+  added: "it settles nothing the plan promises, and a statement that can't be tested goes to the specialist that decided it"
+promises.test-specialist-is-independent:
+  origin: own
+  added: "it wrote neither the plan nor the component either, isn't the specialist that decided the requirement, and runs on another model when there is one"
+promises.test-specialist-changes-nothing:
+  origin: own
+  added: "it changes no file, never words a case, and reports to the planner alone, which records the result"
+promises.rates-no-code:
+  origin: own
+  added: "what kinds of item it rates, and that code itself isn't one"
