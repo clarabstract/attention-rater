@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { applyRule, whyProblems } from '../apply-rule.mjs';
 import { appendEntries, correctionEntry, missEntry, readLog, summarize, validateEntry, logPath } from '../calibration-log.mjs';
 
@@ -179,4 +179,37 @@ test('apply-rule refuses a finding rated without --of, as in the default review/
   assert.throws(() => run(), /findings-attention\.json/);
   assert.throws(() => run('--check'), /findings-attention\.json/);
   assert.equal(readFileSync(file, 'utf8'), text);
+});
+
+// the log command, with no reviewer set on the machine
+const { REVIEWERS_ROOT: _root, REVIEWER: _reviewer, ...ENV } = process.env;
+const logCommand = (...args) => spawnSync(process.execPath, [join(here, '..', 'calibration-log.mjs'), ...args], { encoding: 'utf8', env: ENV });
+
+test('the log command: no such command is wrong usage, whether or not there is a reviewer', () => {
+  for (const args of [['bogus'], [], ['bogus', '--reviewers-root', 'r', '--reviewer', 'ann'], ['bogus', 'stray']]) {
+    const r = logCommand(...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, /usage/);
+  }
+  assert.equal(logCommand('miss').status, 1, 'a command that exists, with no reviewer');
+});
+
+test('the log command refuses a reviewer with no profile, and makes no folder for them', () => {
+  const root = mkdtempSync(join(tmpdir(), 'people-'));
+  mkdirSync(join(root, 'ann'));
+  const miss = (name) => logCommand('miss', '--reviewers-root', root, '--reviewer', name, '--scope', 's', '--skill', 'k', '--item', 'a.b', '--level', 'skip', '--source', 'bug', '--what', 'a limit nobody gave');
+  const correction = (name) => logCommand('correction', '--reviewers-root', root, '--reviewer', name, '--scope', 's', '--skill', 'k', '--item', 'a.b', '--factor', 'impact', '--from', 'high', '--to', 'low', '--why', 'w', '--level-from', 'review', '--level-to', 'skip');
+  for (const run of [miss, correction]) {
+    for (const name of ['anne', 'ann']) {
+      const r = run(name);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /profile\.md/);
+    }
+  }
+  assert.equal(existsSync(join(root, 'anne')), false);
+  assert.equal(existsSync(join(root, 'ann', 'calibration.jsonl')), false);
+  writeFileSync(join(root, 'ann', 'profile.md'), '# Ann\n');
+  assert.equal(miss('ann').status, 0);
+  assert.equal(correction('ann').status, 0);
+  assert.equal(readLog(join(root, 'ann', 'calibration.jsonl')).entries.length, 2);
 });

@@ -6,7 +6,7 @@ Findings of a review (spec-reviewer's) have a ratings file of their own, `review
 
 Everything else is rated in `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the script that checks it needs no YAML library.
 
-The file holds every item of the plan or contract, each time it's written. When only some were rated again, the others are carried over as they were. An item that isn't in it counts as not rated.
+Each time it's written, the file holds every item the rater has been asked to rate that still exists. When only some were asked about, those are rated afresh and the others are carried over as they were. One is dropped when it's no longer in the plan or contract, nor in the provenance record. A rating doesn't record the text it was made of, so an item that changed has to be asked about. An item that isn't in it counts as not rated.
 
 The planner's notes are rated here too, keyed `notes.<key>`. It replaces item and note levels in the planner's `presentation.yaml`, because the popup needs every factor's value and reason.
 
@@ -38,7 +38,7 @@ Each item:
 | `route` | apply-rule | `reviewer` or `specialist:<name>` |
 | `step` | apply-rule | Which rule step decided the level, 1 to 4 |
 
-Every `why` is one line, under 200 characters, with no case content, and neither does any other field: the file is read by specialists who mustn't see cases. `apply-rule.mjs` refuses reasons and quotes that break this in the obvious ways.
+Every `why` is one line, at most 200 characters, with no case content, and neither does any other field: the file is read by specialists who mustn't see cases. `apply-rule.mjs` refuses reasons and quotes that break this in the obvious ways.
 
 This matches the `Attention` shape in the review viewer design: `level`, `route`, and `factors` with `decided`, `uncertainty`, `impact` and `leverage`, each `{ value, why }`, plus `origin` and `quote` on `decided`.
 

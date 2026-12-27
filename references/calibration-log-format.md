@@ -1,6 +1,6 @@
 # Calibration log
 
-`<reviewers-root>/<reviewer>/calibration.jsonl`. One JSON object per line, append-only, read on every rater run. **Item references only, never case text.**
+`<reviewers-root>/<reviewer>/calibration.jsonl`. One JSON object per line, append-only, read on every rater run. **Item references only, never case text.** The command writes only for a reviewer who has a `profile.md` there.
 
 The log and the reviewer's `profile.md` are records: nothing can rebuild them, and every rating depends on them. No skill commits them, because the reviewers root belongs to the reviewer and sits outside any plan or package. Keep it somewhere with history or a backup, such as a git repository of its own.
 

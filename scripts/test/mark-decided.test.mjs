@@ -146,3 +146,35 @@ test('the command takes the reviewers root from REVIEWERS_ROOT, and the flag ove
   assert.throws(() => run(null), /REVIEWERS_ROOT/);
   assert.throws(() => run(''), /REVIEWERS_ROOT/);
 });
+
+test('--wording takes a sum that starts with a hyphen, with a space or an equals sign', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mark-'));
+  const file = join(dir, 'findings-attention.json');
+  const of = join(dir, 'findings.yaml');
+  const record = join(dir, 'provenance.yaml');
+  const script = join(dirname(fileURLToPath(import.meta.url)), '../mark-decided.mjs');
+  writeFileSync(of, 'findings: []\n');
+  const run = (...args) => {
+    writeFileSync(file, JSON.stringify({ ...docOf({ 'finding:x': item() }), of: textSum('findings: []\n') }));
+    return execFileSync(process.execPath, [script, file, ...args], { encoding: 'utf8', stdio: 'pipe', env: ENV });
+  };
+  const rest = ['--item', 'finding:x', '--provenance', record, '--of', of];
+  for (const sum of ['-JX8knsL8cvgz1LW', '--X8knsL8cvgz1LW', '-of']) {
+    writeFileSync(record, `finding:x:\n  origin: told\n  quote: fix it\n  of: "${sum}"\n`);
+    assert.equal(run(...rest, '--wording', sum), 'finding:x: skip\n');
+    assert.equal(run('--wording', sum, ...rest), 'finding:x: skip\n');
+    assert.equal(run(...rest, `--wording=${sum}`), 'finding:x: skip\n');
+  }
+  // a forgotten sum doesn't swallow the option after it
+  assert.throws(() => run('--wording', ...rest), /usage/);
+  assert.throws(() => run(...rest, '--wording'), /usage/);
+});
+
+test('a specialist is named up to the first comma, in any case, with hyphens, underscores or spaces', () => {
+  const profile = '| Specialist | Decides alone |\n| --- | --- |\n| Specialist agent: Data_Privacy, then me | Yes |\n';
+  const named = decidesAlone(profile);
+  for (const specialist of ['data-privacy', 'data privacy', 'DATA_PRIVACY']) {
+    const doc = docOf({ a: item({ specialist: 'data-privacy' }) });
+    assert.equal(markDecided(doc, 'a', { origin: 'specialist', specialist, decision: 'd' }, { alone: named }).items.a.specialist, null);
+  }
+});

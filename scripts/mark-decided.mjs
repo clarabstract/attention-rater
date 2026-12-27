@@ -85,13 +85,22 @@ export function markDecided(doc, ref, entry, { alone = new Set(), wording = null
   return next;
 }
 
+const OPTIONS = ['item', 'provenance', 'reviewers-root', 'of', 'wording'];
+// parseArgs takes a value that starts with a hyphen only after an equals sign,
+// and one sum in 64 starts with one.
+function joinWording(argv) {
+  const at = argv.indexOf('--wording');
+  const next = argv[at + 1];
+  if (at < 0 || !next?.startsWith('-') || OPTIONS.some((o) => next === `--${o}` || next.startsWith(`--${o}=`))) return argv;
+  return [...argv.slice(0, at), `--wording=${next}`, ...argv.slice(at + 2)];
+}
+
 function main(argv) {
   const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file> --wording <sum>]';
   let v;
   let files;
   try {
-    const str = { type: 'string' };
-    ({ values: v, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { item: str, provenance: str, 'reviewers-root': str, of: str, wording: str } }));
+    ({ values: v, positionals: files } = parseArgs({ args: joinWording(argv), allowPositionals: true, options: Object.fromEntries(OPTIONS.map((o) => [o, { type: 'string' }])) }));
   } catch (e) {
     console.error(`${e.message}\n${usage}`);
     return 2;

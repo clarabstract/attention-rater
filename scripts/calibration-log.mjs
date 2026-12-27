@@ -16,7 +16,9 @@
 //   node calibration-log.mjs summary [--reviewers-root <dir>] [--reviewer <name>]
 //
 // Reviewers root and reviewer come from the flags, else REVIEWERS_ROOT and
-// REVIEWER. There's no default path: without them the command refuses.
+// REVIEWER. There's no default path: without them the command refuses. So do
+// miss and correction for a reviewer with no profile.md, because a mistyped
+// name would log to someone nobody rates for.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -151,6 +153,10 @@ function parseFlags(argv) {
 
 function main(argv) {
   const [command, ...rest] = argv;
+  if (!['miss', 'correction', 'summary'].includes(command)) {
+    console.error('usage: node calibration-log.mjs <miss|correction|summary> [flags]  (see the top of this file)');
+    return 2;
+  }
   try {
     const f = parseFlags(rest);
     const file = logPath({ reviewersRoot: f['reviewers-root'] ?? process.env.REVIEWERS_ROOT, reviewer: f.reviewer ?? process.env.REVIEWER });
@@ -160,17 +166,16 @@ function main(argv) {
       for (const b of bad) console.error(`line ${b.line}: ${b.errors.join('; ')}`);
       return 0;
     }
+    const profile = join(dirname(file), 'profile.md');
+    if (!existsSync(profile)) throw new Error(`there is no ${profile}, so nothing was logged: check the reviewer's name and the reviewers root`);
     let entry;
     if (command === 'miss') {
       entry = missEntry({ date: f.date, scope: f.scope, skill: f.skill, item: f.item, level: f.level, source: f.source, what: f.what });
-    } else if (command === 'correction') {
+    } else {
       entry = correctionEntry({
         date: f.date, scope: f.scope, skill: f.skill, item: f.item, factor: f.factor,
         from: f.from, to: f.to, why: f.why, level: { from: f['level-from'], to: f['level-to'] },
       });
-    } else {
-      console.error('usage: node calibration-log.mjs <miss|correction|summary> [flags]  (see the top of this file)');
-      return 2;
     }
     appendEntries(file, [entry]);
     console.log(`logged ${entry.kind} for ${entry.item}`);

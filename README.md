@@ -2,7 +2,7 @@
 
 > **Status:** written by an AI coding agent from an agreed design and not yet reviewed by a person. Used by solution-planner and spec-component. See [AI-DECLARATION.md](AI-DECLARATION.md).
 
-An agent skill that decides which items of a plan or component spec a named reviewer should look at. It rates each item on four factors (already decided, agent uncertainty, impact if wrong, reviewer leverage) and a fixed rule turns those into Review, Maybe or Skip. Skip is the default.
+An agent skill that decides which items of a plan, a component's contract or a list of a reviewer's findings a named reviewer should look at. It rates each item on four factors (already decided, agent uncertainty, impact if wrong, reviewer leverage) and a fixed rule turns those into Review, Maybe or Skip. Skip is the default.
 
 It's meant to run as an independent subagent from a skill that writes reviewable items, such as [solution-planner](https://github.com/clarabstract/solution-planner).
 

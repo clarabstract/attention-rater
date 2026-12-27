@@ -15,7 +15,7 @@ An independent agent that decides which items a person reviews. It rates plan it
 | **Already decided** | The item goes no further than a decision the person made. Values: yes / partly / no. | The provenance record of the skill that wrote the item (below). The rater checks the item against the quoted decision. |
 | **Agent uncertainty** | How unsure the agent was about the item: does it actually know what to do here? | Judged by the rater itself, never taken from the writing agent's word. Signs: no source for the choice, a guess stated as fact, a reasonable alternative nobody mentioned. Agents are more often wrongly confident than openly unsure, so the rater looks for those signs actively. |
 | **Impact if wrong** | How costly or hard to undo a mistake would be, at this plan's stakes. | The rater's judgement. |
-| **Reviewer leverage** | How much this reviewer's review adds. | The reviewer profile: specialties, plus functionality, usability and product design, which are always the reviewer's. |
+| **Reviewer leverage** | How much this reviewer's review adds. | The reviewer profile: what it says is always theirs (functionality, usability and product design when it doesn't say), and their specialties. |
 
 Always write "reviewer leverage" in full, never just "leverage".
 
