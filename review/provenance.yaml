@@ -6,7 +6,7 @@ arguments.items:
   added: "how plan notes and findings are named"
 arguments.provenance:
   origin: own
-  added: "an item with no entry is rated as one nobody decided, and named in the report"
+  added: "an item with no entry, or with a told one that has no quote, is rated as one nobody decided, and named in the report"
 arguments.stakes:
   origin: own
   added: "impact is judged by the stakes, which for a package come from its slices"
@@ -24,10 +24,10 @@ arguments.rated-from:
   added: "findings come with the file they were read from and a sum of their wording, and a decision counts only for that wording"
 arguments.previous-ratings:
   origin: own
-  added: "the file at output does when none is given, an item that didn't change keeps its factors, and findings are always rated afresh"
+  added: "the file at output does when none is given, it only supplies items that weren't asked about, and findings are always rated afresh"
 outputs.review/attention.json:
   origin: own
-  added: "where the ratings go, what each one holds, that the file has every item each time, and that findings are never in it"
+  added: "where the ratings go, what each one holds, which items the file has each time and when one is dropped, and that findings are never in it"
 outputs.review/findings-attention.json:
   origin: own
   added: "findings are rated in a file of their own, which counts for nothing once the findings change"
@@ -36,10 +36,10 @@ outputs.<reviewers-root>/<reviewer>/calibration.jsonl:
   added: "where the log is, one JSON object a line, only ever added to"
 promises.rates-independently:
   origin: own
-  added: "the writer's word counts for nothing, no chat or transcript is read, nothing outside what was handed over, and the caller picks the agent and model"
+  added: "the writer's word counts for nothing, no chat or transcript is read, nothing outside what was handed over, and the agent and model are the caller's to choose"
 promises.four-factors:
   origin: own
-  added: "which four factors, their values, a reason of one line under 200 characters, and what is always the reviewer's"
+  added: "which four factors, their values, a reason of one line of at most 200 characters, and that the profile says what is always the reviewer's, with a default when it doesn't"
 promises.fixed-rule:
   origin: own
   added: "the steps that turn the factors into a level and a route, and that nothing limits how many items are review"
@@ -85,7 +85,7 @@ promises.mark-decided.mjs:
   added: "the command, what it changes and prints, its exit codes and what it refuses"
 promises.calibration-log.mjs miss:
   origin: own
-  added: "the command, its values, what it prints, its exit codes and what it refuses"
+  added: "the command, its values, what it prints, its exit codes and what it refuses, a reviewer with no profile included"
 promises.rule.mjs:
   origin: own
   added: "the function a review page rates an item again with, its options, its result and when it throws"
@@ -97,7 +97,7 @@ promises.profile-says-who-decides:
   added: "the table and columns of the profile that say it, their values, and how names are compared"
 promises.specialist-decides-alone:
   origin: own
-  added: "it covers who may do what too, and takes the safer option when unsure"
+  added: "it covers who may do what too, takes the safer option when unsure, and is started by the caller"
 promises.specialist-hands-back:
   origin: from-solution
   requirements:
@@ -125,7 +125,7 @@ promises.test-specialist-is-independent:
   added: "it wrote neither the plan nor the component either, isn't the specialist that decided the requirement, and runs on another model when there is one"
 promises.test-specialist-changes-nothing:
   origin: own
-  added: "it changes no file, never words a case, and reports to the planner alone, which records the result, with a quote when the reviewer settled the cases"
+  added: "it changes no file, never words a case, and reports to the planner alone, which records the result, with the reviewer's own words when they settled the cases"
 promises.three-looks-at-most:
   origin: own
   added: "a limit of three looks, what starts the count again, and what happens and is recorded after the third"

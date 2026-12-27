@@ -12,22 +12,25 @@ themselves, and follow its rules for a specialist's review.
 | Name | Required | Meaning | Serves |
 | --- | --- | --- | --- |
 | `items` | Yes | The reference of each item to rate, in the caller's own scheme, and where to read it. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
-| `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md). An item with no entry is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
+| `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md). An item with no entry, or a `told` one with no quote, is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
 | `stakes` | Yes | What happens if the thing being planned or built goes wrong. Impact is judged by it. A package's are read from its slices | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `reviewers-root` | Yes | The folder that holds a folder for each reviewer. `REVIEWERS_ROOT` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 | `reviewer` | Yes | The reviewer's name, which is the name of their folder. It holds `profile.md`, and their log once there is one. `REVIEWER` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 | `output` | No | Where to write the ratings. Default: `review/attention.json` in the folder under review. Findings always go to `review/findings-attention.json`, whatever is asked | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `rated-from` | For findings | The file the findings are read from, and the sum of each finding's wording, as the review page's `findings` command prints it. A decision on record for a finding counts only if its `of` is that sum | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
-| `previous-ratings` | No | The last ratings file, when rating again after a change. Default: the one at `output`, if there is one. An item whose text and provenance didn't change keeps its factors. Never for findings, which are all rated afresh | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
+| `previous-ratings` | No | The last ratings file, when only some items are rated again. Default: the one at `output`, if there is one. It supplies the items the caller didn't ask about. Every item asked about is rated afresh. Never for findings, which are all asked about each time | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 
 ## Outputs
 
 - `review/attention.json`: the ratings of a plan's or a contract's
   items, keyed by item reference: four factors, each with a value and
-  a reason, then the level, the route and the rule's step. It
-  holds every item of the plan or contract each time it's written:
-  those the caller didn't ask about are carried over as they were,
-  and those that are gone are dropped. It never holds a finding.
+  a reason, then the level, the route and the rule's step. Each
+  time it's written it holds every item it has been asked to rate
+  that still exists. Those not asked about this time are carried over
+  as they were, even if their text changed: a rating doesn't say what
+  text it was made of. An item is gone, and dropped, when it is no
+  longer in the plan or contract, nor in the provenance record. It
+  never holds a finding.
   Format, with an example beside it:
   https://github.com/clarabstract/attention-rater/blob/v0.2/references/ratings-format.md
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
@@ -57,12 +60,13 @@ None
   reviewer decided reaches it only through the provenance record: it
   never reads a chat or a session's transcript. It reads only what it
   is handed, and for a package nothing outside the package's folder
-  but the reviewer's own. The caller starts it, as an agent that
-  didn't write the items, and on a different model from the one that
-  did whenever one is available.
+  but the reviewer's own. The rest is the caller's to do, since it
+  can't choose who runs it: start it as an agent that didn't write
+  the items, on a different model from the one that did whenever one
+  is available.
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
 - `four-factors`: it judges four things about each item, and gives a
-  reason of one line, under 200 characters, for each:
+  reason of one line, at most 200 characters, for each:
   - `decided`, `yes`, `partly` or `no`: whether the item goes no
     further than what was already decided, by the reviewer, by a
     specialist or by the plan it serves
@@ -71,9 +75,12 @@ None
   - `impact`, the same values: how costly or hard to undo a mistake
     would be, at these stakes
   - `leverage`, the same values: how much this reviewer's look adds.
-    An item that decides what the product does, how it is to use or
-    who may do what is `high`, unless a specialist that decides
-    alone covers it
+    An item that decides something the profile says is always the
+    reviewer's is `high`, unless a specialist that decides alone
+    covers it. In a profile that doesn't say, that is what the
+    product does, how it is to use and who may do what, which is the
+    reviewer's role in this pipeline. Specialties come only from the
+    profile
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `fixed-rule`: the level follows from the factors alone, by the
   first of these steps that applies:
@@ -132,11 +139,11 @@ None
 - `reports-to-its-caller`: when the ratings are written, it tells the
   caller, in words that no program should parse: how many of each
   level; the `review` items, highest impact first; the items for each
-  specialist; those with no provenance entry; those that add
-  something their entry doesn't say, and what; choices that leave out
-  or misstate what they trade; that more than about one item in five
-  is `review`, if so; and any sign in the log that the rule itself is
-  wrong.
+  specialist; those with no provenance entry, or with a `told` one
+  that has no quote; those that add something their entry doesn't
+  say, and what; choices that leave out or misstate what they trade;
+  that more than about one item in five is `review`, if so; and any
+  sign in the log that the rule itself is wrong.
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `checks-what-choices-trade`: it reports a choice whose title
@@ -193,7 +200,8 @@ None
   `--reviewers-root`, or `REVIEWERS_ROOT`, is needed when a
   specialist decided it. `--of` and `--wording` are needed for a
   finding: the file it was rated from, and the sum of its wording
-  now, as the review page's `findings` command prints it.
+  now, as the review page's `findings` command prints it. A sum that
+  starts with a hyphen is taken like any other.
   `decided` becomes `yes`, with the words and date from the record,
   the other factors stay, and the level becomes `skip`. It prints
   `<ref>: skip`. After a specialist's decision the item names no
@@ -209,9 +217,14 @@ None
   the item wasn't routed to that specialist, or the profile of the
   reviewer the ratings are for doesn't say it decides alone; the
   findings file isn't the one that was rated; the entry on a finding
-  has no `of`, or another than the wording now; the decision runs over
-  one line or 200 characters; anything else in the ratings breaks the
-  format; or a file can't be read. Exit 2: wrong usage.
+  has no `of`, or another than the wording now; a specialist's
+  decision is over one line or 200 characters, a limit the reviewer's
+  own words don't have; the decision or the words read like a test
+  case; anything else in the ratings breaks the format; a file can't
+  be read; `--of` or `--wording` is missing for a finding; or there
+  is no root for a specialist's decision. Exit 2: an option it
+  doesn't know or that lacks its value, or no ratings file, `--item`
+  or `--provenance`.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
 - `calibration-log.mjs miss`: logs a mistake that got past a low
@@ -230,10 +243,18 @@ None
   `logged miss for <ref>` and exits 0. It doesn't notice that the
   same mistake was logged before. Exit 1, with the reasons on stderr
   and nothing written: a value is missing or isn't one of those
-  allowed, `--level review` included; `--item` is prose rather than a
-  reference; `--what` is over one line or 200 characters, or reads
-  like a test case; or there is no reviewer or root. Exit 2: no such
-  command.
+  allowed, `--level review` included; `--item` isn't a reference;
+  `--what` is over one line or 200 characters, or reads like a test
+  case; no reviewer or root is given; or the reviewer has no
+  `profile.md`, so a mistyped name can't lose a mistake. Exit 2: no
+  such command, whatever else is given.
+
+  What `--item` accepts depends on `--skill`. A reference is letters,
+  digits and `_ . : / -`, with no space. With `--skill
+  spec-component` it can also be an item of a script's or a skill's
+  contract, `<section>.<name>`, whose name can hold anything on one
+  line of at most 120 characters, such as
+  `arguments-and-options.--format <name>`.
   @spec(partly: "spec-pipeline:requirements.review.ratings-learn")
 - `rule.mjs`: a module, with no dependencies, that a review page uses
   to rate an item again when the reviewer corrects a factor.
@@ -264,17 +285,20 @@ None
   Markdown table with the columns `Specialist` and `Decides alone`.
   Exactly `Yes` means it decides alone. `Cases only`, which can go on
   to name whose, is for one that settles only test cases. Anything
-  else, or nothing, means no. A name is the same with or without
-  `Specialist agent:` before it, in any case, with spaces or hyphens.
+  else, or nothing, means no. A specialist's name ends at the first
+  comma: what follows is a remark. It is the same with or without
+  `Specialist agent:` before it, in any case, and with spaces,
+  hyphens or underscores between its words.
   @spec(partly: "spec-pipeline:requirements.setup.any-computer")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-decides-alone`: a specialist that decides alone is the
   whole review of the items routed to it, who may see or do what
-  included. It starts at once, as an agent that didn't write them, on
-  a different model from their author's whenever one is available,
-  and the reviewer isn't asked about them meanwhile. When it isn't
-  sure it takes the safer option, and of two equally safe ones the
-  one that is easier to undo. The writer changes the item to match.
+  included. The caller starts it at once, as an agent that didn't
+  write them, on a different model from their author's whenever one
+  is available, and the reviewer isn't asked about them meanwhile.
+  When it isn't sure it takes the safer option, and of two equally
+  safe ones the one that is easier to undo. The writer changes the
+  item to match.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
 - `specialist-hands-back`: a specialist that decides alone never
@@ -349,7 +373,8 @@ None
   alone: everyone else gets requirement names and counts. The planner
   records the result as a `cases-checked` block, which decides
   nothing about the requirement and changes no rating. When it was
-  the reviewer who settled the cases, the block quotes them.
+  the reviewer who settled the cases, the block holds their own
+  words, without a case's text.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
 - `three-looks-at-most`: a test specialist looks again after the
   cases are corrected, until it is satisfied or has looked three
@@ -358,9 +383,10 @@ None
   settled. If the cases are still weak after the third look, the
   specialist that decided the requirement gets it, by name only. It
   rewords the statement, or hands the requirement back as a conflict
-  it can't settle. Then the record no longer says a specialist
-  decided it, and says that no cases could be settled. The item is
-  rated again, as `review`, and the reviewer settles it.
+  it can't settle. If it hands it back, the record no longer says
+  that a specialist decided it, and says that no cases could be
+  settled. The item is then rated again, as `review`, and the
+  reviewer settles it.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `rates-no-code`: it rates a plan's items and notes, a contract's
