@@ -58,10 +58,12 @@ None
 - `rates-independently`: it takes nothing on the word of whoever
   wrote the items, and judges for itself how sure they were. What the
   reviewer decided reaches it only through the provenance record: it
-  never reads a chat or a session's transcript. It reads only what it
+  never reads a chat or a session's transcript. It can't tell whether
+  a quote in that record is really the reviewer's: it checks only
+  that the item goes no further than the quote. It reads only what it
   is handed, and for a package nothing outside the package's folder
-  but the reviewer's own. The rest is the caller's to do, since it
-  can't choose who runs it: start it as an agent that didn't write
+  but that reviewer's folder. The rest is the caller's to do, since
+  it can't choose who runs it: start it as an agent that didn't write
   the items, on a different model from the one that did whenever one
   is available.
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
@@ -132,8 +134,9 @@ None
 - `reads-the-log`: every rating takes into account the ratings this
   reviewer corrected, and the mistakes that got past a low one.
   @spec(spec-pipeline:requirements.review.ratings-learn)
-- `never-shows-cases`: nothing it writes quotes, retells or mentions
-  a test case, so whoever mustn't see the cases can read the ratings.
+- `never-shows-cases`: nothing it writes or reports quotes, retells
+  or mentions what a test case holds, what it copies from the record
+  included, so whoever mustn't see the cases can read the ratings.
   The scripts refuse the obvious ones, which proves nothing about the
   rest.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
@@ -341,16 +344,22 @@ None
   - for a plan, its `spec/solution-spec` file and the requirement
     statements, as solution-planner's `print-statements.mjs` prints
     them, drafts included
-  - for a package, `spec/` and the code, without `review/` or
-    `findings/`
+  - for a package, `spec/` and the code as they are now, without any
+    `review/`, `findings/`, `spec/requirements/` or `acceptance/`
+    folder, the repository's history, or anything else git ignores
+    but a slice's `plan-context.yaml`. Where the package shares its
+    folder with its plan, the statements are printed as for a plan
   - `review/attention.json`, and nothing else from `review/`
 
-  The brief names the items, and holds any finding to judge. If the
-  statements can't be printed, the review stops: nobody copies the
-  requirement files instead. A specialist that sees a case all the
-  same says so, and its decision isn't used. The copies are deleted
-  once the decision is recorded. This is an instruction and not a
-  barrier: nothing here stops an agent from opening other folders.
+  The brief names the items, and holds any finding to judge, checked
+  for a case's text first. If the statements can't be printed, the
+  review stops: nobody copies the requirement files instead. A
+  specialist that sees a case of a real plan all the same stops and
+  says so, and nothing it decided in that run is used. Made-up ones
+  in a package's examples or its own tests don't count. One it can't
+  tell from a real one counts as real. The copies are deleted once
+  the decision is recorded. This is an instruction and not a barrier:
+  nothing here stops an agent from opening other folders.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `test-specialist-settles`: where the profile says `Cases only`, a
   test specialist settles by itself, for each requirement that a
@@ -380,14 +389,15 @@ None
   are settled.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
-- `test-specialist-changes-nothing`: it works in the plan's folder
-  and changes no file. It names the wrong implementation that would
-  pass, never the wording of a case. Its report goes to the planner
-  alone: everyone else gets requirement names and counts. The planner
-  records the result as a `cases-checked` block, which decides
-  nothing about the requirement and changes no rating. When it was
-  the reviewer who settled the cases, the block holds their own
-  words, without a case's text.
+- `test-specialist-changes-nothing`: it works in the plan's folder,
+  reads only the cases it was asked about, and changes no file. It
+  names the wrong implementation that would pass, never the wording
+  of a case. Its report goes to the planner alone: everyone else gets
+  requirement names and counts. The planner records the result as a
+  `cases-checked` block, which decides nothing about the requirement
+  and changes no rating. The block never says what a case holds or
+  what was weak. When it was the reviewer who settled the cases, it
+  holds their own words, cut to fit that.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
 - `three-looks-at-most`: a test specialist looks again after the
   cases are corrected, until it is satisfied or has looked three
