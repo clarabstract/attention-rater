@@ -16,9 +16,9 @@
 //   node calibration-log.mjs summary [--reviewers-root <dir>] [--reviewer <name>]
 //
 // Reviewers root and reviewer come from the flags, else REVIEWERS_ROOT and
-// REVIEWER. There's no default path: without them the command refuses. So do
-// miss and correction for a reviewer with no profile.md, because a mistyped
-// name would log to someone nobody rates for.
+// REVIEWER. There's no default path: without them the command refuses. It
+// also refuses a reviewer with no profile.md, because a mistyped name would log
+// to someone nobody rates for, or read as a reviewer with an empty log.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -160,14 +160,14 @@ function main(argv) {
   try {
     const f = parseFlags(rest);
     const file = logPath({ reviewersRoot: f['reviewers-root'] ?? process.env.REVIEWERS_ROOT, reviewer: f.reviewer ?? process.env.REVIEWER });
+    const profile = join(dirname(file), 'profile.md');
+    if (!existsSync(profile)) throw new Error(`there is no ${profile}, so nothing was read or logged: check the reviewer's name and the reviewers root`);
     if (command === 'summary') {
       const { entries, bad } = readLog(file);
       console.log(JSON.stringify(summarize(entries), null, 2));
       for (const b of bad) console.error(`line ${b.line}: ${b.errors.join('; ')}`);
       return 0;
     }
-    const profile = join(dirname(file), 'profile.md');
-    if (!existsSync(profile)) throw new Error(`there is no ${profile}, so nothing was logged: check the reviewer's name and the reviewers root`);
     let entry;
     if (command === 'miss') {
       entry = missEntry({ date: f.date, scope: f.scope, skill: f.skill, item: f.item, level: f.level, source: f.source, what: f.what });

@@ -199,16 +199,19 @@ test('the log command refuses a reviewer with no profile, and makes no folder fo
   mkdirSync(join(root, 'ann'));
   const miss = (name) => logCommand('miss', '--reviewers-root', root, '--reviewer', name, '--scope', 's', '--skill', 'k', '--item', 'a.b', '--level', 'skip', '--source', 'bug', '--what', 'a limit nobody gave');
   const correction = (name) => logCommand('correction', '--reviewers-root', root, '--reviewer', name, '--scope', 's', '--skill', 'k', '--item', 'a.b', '--factor', 'impact', '--from', 'high', '--to', 'low', '--why', 'w', '--level-from', 'review', '--level-to', 'skip');
-  for (const run of [miss, correction]) {
+  const summary = (name) => logCommand('summary', '--reviewers-root', root, '--reviewer', name);
+  for (const run of [miss, correction, summary]) {
     for (const name of ['anne', 'ann']) {
       const r = run(name);
       assert.equal(r.status, 1);
       assert.match(r.stderr, /profile\.md/);
+      assert.equal(r.stdout, '', 'an empty log is never shown for someone who may not exist');
     }
   }
   assert.equal(existsSync(join(root, 'anne')), false);
   assert.equal(existsSync(join(root, 'ann', 'calibration.jsonl')), false);
   writeFileSync(join(root, 'ann', 'profile.md'), '# Ann\n');
+  assert.equal(JSON.parse(summary('ann').stdout).total, 0, 'a reviewer with no log yet');
   assert.equal(miss('ann').status, 0);
   assert.equal(correction('ann').status, 0);
   assert.equal(readLog(join(root, 'ann', 'calibration.jsonl')).entries.length, 2);
