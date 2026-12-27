@@ -292,7 +292,8 @@ None
   how it is to use and how it is designed, which is the reviewer's
   role in this pipeline. Security decisions are the reviewer's
   whatever the profile says there, until a specialist that decides
-  alone has the item, so none goes without anyone to look at it.
+  alone has the item, so none counts as somebody else's when nobody
+  has it.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
   @spec(partly: "spec-pipeline:requirements.setup.any-computer")
