@@ -26,6 +26,17 @@ import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
 export const ORIGINS = ['told', 'built-on', 'own', 'from-solution', 'specialist'];
 const WHY_MAX = 200;
 
+// A test case written as Given ... When ... Then. Those words are ordinary
+// ones too, so in lower case, or apart from each other, more has to fit:
+const LINE = String.raw`(?:^|\n)[^\p{L}\n]*`; // a line's start, past a bullet, number or markup
+const CLAUSE = String.raw`(?:^|[^\p{L}\p{N}\s]|\n)\s*`; // after punctuation, or at a line's start
+const TO = String.raw`(?:(?:(?![.!?]\s)[^])*?|[^]*?(?:\n|[.!?]\s)[^\p{L}\n]*)`; // in the same sentence, or to the start of a line or sentence
+const CASES = [
+  /\bGiven\b.*\b(When|Then)\b/, // on one line, with its capitals
+  new RegExp(`${LINE}given\\b[^]*?\\n[^\\p{L}\\n]*(?:when|then)\\b`, 'iu'), // a line for each
+  new RegExp(`${CLAUSE}given\\b${TO}\\bwhen\\b${TO}\\bthen\\b`, 'iu'), // all three, in order
+];
+
 // Reasons are one line each and never carry case text. This can't prove the
 // second, but it catches the usual ways case text leaks in.
 export function whyProblems(why) {
@@ -33,7 +44,7 @@ export function whyProblems(why) {
   if (typeof why !== 'string' || why.trim() === '') return ['missing'];
   if (/[\r\n]/.test(why)) problems.push('more than one line');
   if (why.length > WHY_MAX) problems.push(`longer than ${WHY_MAX} characters`);
-  if (/\bGiven\b.*\b(When|Then)\b/.test(why)) problems.push('reads like a test case (Given ... When/Then)');
+  if (CASES.some((c) => c.test(why))) problems.push('reads like a test case (Given ... When/Then)');
   if (/\b(Scenario|Examples):/.test(why)) problems.push('mentions a Gherkin scenario');
   return problems;
 }

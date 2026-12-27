@@ -50,6 +50,42 @@ test('a told decision needs a quote of what the person said', () => {
   assert.deepEqual(applyRule(doc).errors, []);
 });
 
+// What a quote is refused for, as a ratings file with it is.
+const quoteErrors = (quote) => {
+  const doc = example();
+  Object.values(doc.items)[0].factors.decided = { value: 'partly', origin: 'told', quote, why: 'x' };
+  return applyRule(doc).errors.join('\n');
+};
+
+test('a quote with a test case in it is refused, over several lines or in lower case too', () => {
+  for (const quote of [
+    'Given a booked room When it is booked again Then refuse',
+    'Given a booked room\nWhen it is booked again\nThen it is refused',
+    'Given a booked room\r\n  And a second guest\r\n  When they book it\r\n  Then it is refused',
+    'yes, like this:\n- given a booked room\n- when it is booked again\n- then it is refused',
+    '**Given** a booked room\n**When** it is booked again',
+    'given a booked room\nthen nobody else can book it',
+    'given a booked room when it is booked again then refuse',
+    'refuse it: given a booked room, when it is booked again, then refuse',
+    'GIVEN a booked room WHEN it is booked again THEN refuse',
+    'given a booked room.\nwhen it is booked again.\nthen refuse',
+  ]) assert.match(quoteErrors(quote), /reads like a test case/, quote);
+  assert.ok(whyProblems('given a booked room, when it is booked again, then refuse').length);
+});
+
+test('ordinary sentences with given, when or then in them are not taken for a test case', () => {
+  for (const text of [
+    'when a booking is cancelled, tell the owner',
+    'When a booking is cancelled, then tell the owner',
+    'When a booking is cancelled,\nthen tell the owner',
+    'Given the stakes, a limit is enough',
+    'given the stakes, ask when unsure',
+    'any given room can be booked when it is free, and then paid for',
+    'the reason given when it fails is enough, then try again',
+    'given how small it is, skip it. Ask me when it grows and we can fix it then',
+  ]) assert.equal(quoteErrors(text), '', text);
+});
+
 test('reasons that look like case text are refused', () => {
   assert.deepEqual(whyProblems('No source cited for the retry count'), []);
   assert.deepEqual(whyProblems('When rooms move, the agent guessed'), []);
