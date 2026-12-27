@@ -1,0 +1,56 @@
+format: https://github.com/clarabstract/solution-planner/blob/v0.3/references/solution-spec-format.md
+solution: spec-pipeline
+
+components:
+  attention-rater:
+    kind: skill
+    action: modify
+    purpose: Picks the items one named reviewer should look at
+    owns:
+      - the four factors and the rule that turns them into a level
+      - the formats of ratings, origins and the correction log
+      - what a specialist may decide without the reviewer
+    does-not:
+      - rate items it wrote
+      - hold anyone's specialties
+      - commit or log anything itself
+    requirements:
+      - requirements.review.only-what-needs-them
+      - requirements.review.independent-of-author
+      - requirements.review.security-goes-to-specialist
+      - requirements.review.ratings-learn
+      - requirements.review.origin-shown
+      - requirements.setup.any-computer
+      - requirements.test-cases.security-cases-checked
+    location: https://github.com/clarabstract/attention-rater
+    changes:
+      - >
+        lets a test specialist settle security test cases by itself,
+        where the reviewer's profile says so
+    affects: [project-orchestrator, solution-planner, spec-component]
+    breaking: false
+
+connections:
+  orchestrator-logs-misses:
+    from: components.project-orchestrator
+    to: components.attention-rater
+    uses:
+      - log a mistake that got past a low rating
+      - rules for a specialist's review
+    contract-owner: components.attention-rater
+  planner-rates:
+    from: components.solution-planner
+    to: components.attention-rater
+    uses:
+      - rate a plan's items
+      - mark an item decided
+      - log a mistake that got past a low rating
+    contract-owner: components.attention-rater
+  contracts-rated:
+    from: components.spec-component
+    to: components.attention-rater
+    uses:
+      - rate a contract's items
+      - rate findings
+      - log a mistake that got past a low rating
+    contract-owner: components.attention-rater

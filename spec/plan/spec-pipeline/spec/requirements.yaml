@@ -1,0 +1,38 @@
+# Requirement statements of the spec-pipeline solution, as its
+# statement script prints them. Statements only, never cases.
+review:
+  independent-of-author: >
+    Whoever wrote a plan, a contract or code never reviews it, and
+    no agent rates how much of its own work the reviewer should see.
+    The review comes before the reviewer is asked to decide, and is
+    done by a different model from the author's whenever one is
+    available.
+  only-what-needs-them: >
+    The reviewer is asked to look only at what is undecided and
+    needs their judgement. What they already decided isn't asked
+    again, and everything left out is counted and can still be
+    opened.
+  origin-shown: >
+    For every item, the reviewer can tell what they decided
+    themselves, what an agent added to it, and what an agent decided
+    alone.
+  ratings-learn: >
+    Later ratings for a reviewer take into account the ratings they
+    corrected, and the mistakes found in something rated as not
+    worth a look, whether it was in a plan, a contract or code.
+  security-goes-to-specialist: >
+    A reviewer can hand security decisions to a specialist, which
+    then makes them without waiting. The reviewer can see afterwards
+    what was decided, why and what was checked. The specialist never
+    overrules them, and hands back only a choice about what people
+    get or a conflict it can't settle.
+setup:
+  any-computer: >
+    The pipeline works on another computer and for another reviewer
+    by changing settings, not the skills.
+test-cases:
+  security-cases-checked: >
+    The test cases of anything the security specialist decided or
+    agreed with are checked for being too weak, by an agent that
+    didn't write them, before anything is built on them. That agent
+    has them corrected. The reviewer isn't asked about them.
