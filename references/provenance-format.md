@@ -42,6 +42,10 @@ solution-spec.components.booking-store:
   origin: own
 ```
 
+An `own` or `built-on` entry in a package also has `gets`, `costs` and `alternative` (`text`, `gets`, `costs`) when the reviewer is asked to look at it: what the choice buys them, what it costs them, and the closest alternative in the same terms. spec-component's SKILL.md says how to write them. A plan's choices have them in the presentation's note instead.
+
+For a plan's note, `background` can hold how the choice came about: the finding or review behind it, and options that were refused and why. The page doesn't show it. Whoever answers the reviewer's questions reads it here.
+
 **The quote is required for `told`.** The record is the writing agent reporting on itself, and an agent can claim `told` for something it actually extended. The quote is what lets the rater check the item doesn't go beyond it. Keep it short: the words that carry the decision.
 
 A `told` entry can also come from the review page: when the reviewer corrects "already decided" to yes and confirms a quote the writing skill found, or types where they decided it. The page's adapter writes that entry, not an agent. On a finding it also has `of`, the wording they decided on (see [Findings](#findings)).
