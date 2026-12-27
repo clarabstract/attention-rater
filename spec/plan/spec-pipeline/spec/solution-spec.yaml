@@ -45,6 +45,7 @@ connections:
       - rate a plan's items
       - mark an item decided
       - log a mistake that got past a low rating
+      - read the format for recording where items came from
     contract-owner: components.attention-rater
   contracts-rated:
     from: components.spec-component
@@ -53,4 +54,5 @@ connections:
       - rate a contract's items
       - rate findings
       - log a mistake that got past a low rating
+      - read the format for recording where items came from
     contract-owner: components.attention-rater

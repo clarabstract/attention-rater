@@ -34,5 +34,7 @@ test-cases:
   security-cases-checked: >
     The test cases of anything the security specialist decided or
     agreed with are checked for being too weak, by an agent that
-    didn't write them, before anything is built on them. That agent
-    has them corrected. The reviewer isn't asked about them.
+    didn't write them, before anything is built on them. If the
+    reviewer has left such cases to specialists, that agent has them
+    corrected and the reviewer isn't asked. If not, what it finds
+    goes to the reviewer.
