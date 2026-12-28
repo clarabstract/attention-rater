@@ -134,9 +134,9 @@ None
   `specialist`. An item that decides anything about security, who may
   see or do what included, carries the security specialist that
   decides alone, whatever other area it is in. If the profile names
-  none, it carries no specialist and is rated as the reviewer's own,
-  unless the reviewer already decided it. No other specialist's
-  decision or agreement settles it. `specialist` is also `null` once
+  none, it carries no specialist and is rated as the reviewer's own.
+  No other specialist's decision or agreement settles it, or counts
+  as the reviewer having decided it. `specialist` is also `null` once
   the specialist it carries decided the item or agreed with the
   reviewer's decision. An item it handed back is rated `high` for
   uncertainty, so it is `review`, goes back to the reviewer, and
