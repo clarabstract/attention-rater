@@ -13,6 +13,7 @@
         "leverage": { "value": "high", "why": "Functionality is always the reviewer's" }
       },
       "specialist": null,
+      "of": "Q7rT2xVb_9LmK4sZ",
       "level": "skip",
       "route": "reviewer",
       "step": 1
@@ -25,6 +26,7 @@
         "leverage": { "value": "high", "why": "Functionality is always the reviewer's" }
       },
       "specialist": null,
+      "of": "h3Np-8WcYd5Fj1Ga",
       "level": "review",
       "route": "reviewer",
       "step": 3
@@ -37,6 +39,7 @@
         "leverage": { "value": "high", "why": "Who may see what is a product decision, so the policy half is the reviewer's" }
       },
       "specialist": "security",
+      "of": "Uw6E0kXoR2tB7vCi",
       "level": "review",
       "route": "specialist:security",
       "step": 3
@@ -49,6 +52,7 @@
         "leverage": { "value": "high", "why": "React UI is one of the reviewer's specialties" }
       },
       "specialist": null,
+      "of": "m9Sz4PqL-eH1yJ8n",
       "level": "skip",
       "route": "reviewer",
       "step": 4

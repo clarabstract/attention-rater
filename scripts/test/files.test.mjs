@@ -16,6 +16,8 @@ test('the example ratings file is valid and its levels match the rule', () => {
   const { errors, changed } = applyRule(doc);
   assert.deepEqual(errors, []);
   assert.deepEqual(changed, []);
+  // a plan's: its items name the text they were rated on, as a contract's do
+  for (const [ref, item] of Object.entries(doc.items)) assert.match(String(item.of), /^[\w-]{16}$/, ref);
 });
 
 test('applyRule fills levels and reports what changed', () => {
@@ -219,6 +221,7 @@ test('apply-rule --of ties the ratings to the file they were made from; --check 
 test('an item keeps the sum of the text it was rated on, and one that is no sum is refused', () => {
   const doc = example();
   const [ref, other] = Object.keys(doc.items);
+  delete doc.items[other].of;
   for (const of of ['74M_Yxz6E9EgxG4c', '-4M_Yxz6E9EgxG4c']) {
     doc.items[ref].of = of;
     delete doc.items[ref].level;
@@ -232,9 +235,24 @@ test('an item keeps the sum of the text it was rated on, and one that is no sum 
   }
 });
 
-test('rated is a day, or a day and a time with its zone', () => {
-  for (const rated of ['2026-12-27', '2026-12-27T22:47:48Z', '2026-12-27T22:47:48.054Z', '2026-12-27T18:03:18-07:00']) assert.deepEqual(applyRule({ ...example(), rated }).errors, [], rated);
-  for (const rated of ['yesterday', '2026-12-27 22:47', '2026-12-27T22:47:48', '27-12-2026', 20261227]) assert.match(applyRule({ ...example(), rated }).errors.join(), /rated must be/, String(rated));
+test('rated is a real day, or a UTC time with seconds', () => {
+  const errors = (rated) => applyRule({ ...example(), rated }).errors.join();
+  for (const rated of ['2026-12-27', '2028-02-29', '2026-12-27T22:47:48Z', new Date().toISOString()]) assert.equal(errors(rated), '', rated);
+  for (const rated of ['yesterday', '2026-12-27 22:47', '2026-12-27T22:47:48', '2026-12-27T22:47Z', '2026-13-45', '2026-02-30', '2027-02-29T10:00:00Z', '2026-12-27T25:00:00Z', '27-12-2026', '', null, 20261227]) assert.match(errors(rated), /rated must be/, String(rated));
+});
+
+test('a time with another zone stays valid in a file that has one, and no new rating gets one', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'rated-')), 'attention.json');
+  const run = (...args) => spawnSync(process.execPath, [join(here, '..', 'apply-rule.mjs'), file, ...args], { encoding: 'utf8' });
+  const text = JSON.stringify({ ...example(), rated: '2026-12-27T18:03:18-07:00' });
+  writeFileSync(file, text);
+  assert.equal(run('--check').status, 0);
+  const r = run();
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /rated must be .*UTC/);
+  assert.equal(readFileSync(file, 'utf8'), text);
+  writeFileSync(file, text.replace('18:03:18-07:00', '25:03:18-07:00'));
+  assert.equal(run('--check').status, 1);
 });
 
 test('apply-rule refuses a finding rated without --of, as in the default review/attention.json, and writes nothing', () => {

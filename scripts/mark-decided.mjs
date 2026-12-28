@@ -14,10 +14,11 @@
 //   as the review page's `findings` command prints it (`[of <sum>]`). The
 //   page's package owns how that sum is made, so it's handed over, not worked
 //   out here.
-// --wording for an item of a contract: the sum of what it says now, as
-//   spec-component's goes-ahead.mjs --before-rating prints it. It becomes the
-//   item's `of`. Without it the item has none any more: the one it was rated
-//   on may be of text from before the decision.
+// --wording for an item of a plan or a contract: the sum of what it says now,
+//   as its caller's script prints it (for a contract, spec-component's
+//   goes-ahead.mjs --before-rating). It becomes the item's `of`. Without it
+//   the item has none any more: the one it was rated on may be of text from
+//   before the decision.
 //
 // Only for an item that now goes no further than the decision. One that adds
 // something nobody decided, or was reworded for another reason, goes back to
@@ -56,6 +57,7 @@ export function decidesAlone(profile) {
 // when it can't be. `alone`: decidesAlone's set. `wording`: the sum of its wording
 // now, which a finding needs.
 export function markDecided(doc, ref, entry, { alone = new Set(), wording = null } = {}) {
+  if (wording === '') throw new Error('--wording is empty: give the sum, or for an item of a plan or a contract leave the option out');
   const old = Object.hasOwn(doc?.items ?? {}, ref) ? doc.items[ref] : null;
   if (!old?.factors) throw new Error(`${ref} has no rating: have it rated`);
   if (!['told', 'specialist'].includes(entry?.origin)) throw new Error(`the provenance record has no decision on ${ref}: record who decided it first`);
@@ -117,7 +119,7 @@ function main(argv) {
   try {
     const doc = JSON.parse(readFileSync(files[0], 'utf8'));
     if (v.item.startsWith('finding:') && !v.of) throw new Error(`${v.item} is a reviewer's finding: name the findings file with --of`);
-    if (v.item.startsWith('finding:') && !v.wording) throw new Error(`${v.item} is a reviewer's finding: give the sum of its wording now with --wording`);
+    if (v.item.startsWith('finding:') && v.wording === undefined) throw new Error(`${v.item} is a reviewer's finding: give the sum of its wording now with --wording`);
     if (v.of && doc.of !== textSum(readFileSync(v.of, 'utf8'))) throw new Error(`the ratings weren't made from ${v.of} as it is now: have it rated again`);
     const entry = parse(readFileSync(v.provenance, 'utf8'))?.[v.item];
     const root = v['reviewers-root'] ?? process.env.REVIEWERS_ROOT;

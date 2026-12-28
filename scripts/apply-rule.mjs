@@ -25,8 +25,18 @@ import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
 
 export const ORIGINS = ['told', 'built-on', 'own', 'from-solution', 'specialist'];
 const WHY_MAX = 200;
-const SUM = /^[\w-]{16}$/; // as spec-component's goes-ahead.mjs --before-rating prints it
-const DAY_OR_TIME = /^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d))?$/;
+const SUM = /^[\w-]{16}$/; // the form a caller's script prints it in, as spec-component's goes-ahead.mjs --before-rating does
+const RATED = /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/;
+const OTHER_ZONE = /T.*[+-]\d\d:\d\d$/; // in older files only: main refuses to write one
+const RATED_IS = 'top-level rated must be the time of the rating in UTC, such as 2026-12-05T17:30:00Z, or in an older file its day';
+
+// A day or a time that exists: Date turns 30 February into 2 March.
+function isRated(v) {
+  if (typeof v !== 'string' || !RATED.test(v)) return false;
+  const utc = v.replace(OTHER_ZONE, (t) => `${t.slice(0, -6)}Z`);
+  const date = new Date(utc);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(utc.slice(0, 19).replace('Z', ''));
+}
 
 // A test case written as Given ... When ... Then. Those words are ordinary
 // ones too, so in lower case, or apart from each other, more has to fit:
@@ -98,7 +108,7 @@ export function applyRule(doc) {
   for (const key of ['reviewer', 'skill', 'scope']) {
     if (typeof doc[key] !== 'string' || !doc[key]) errors.push(`top-level ${key} missing`);
   }
-  if (doc.rated !== undefined && !DAY_OR_TIME.test(typeof doc.rated === 'string' ? doc.rated : '')) errors.push('top-level rated must be the time of the rating, such as 2026-12-05T17:30:00Z, or in an older file its day');
+  if (doc.rated !== undefined && !isRated(doc.rated)) errors.push(RATED_IS);
   for (const [ref, item] of Object.entries(doc.items)) {
     const itemErrors = checkItem(ref, item);
     errors.push(...itemErrors);
@@ -138,6 +148,7 @@ function main(argv) {
   const file = args[0];
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const { errors, changed } = applyRule(doc);
+  if (!checkOnly && OTHER_ZONE.test(doc.rated) && isRated(doc.rated)) errors.push(RATED_IS);
   // a finding's rating may let it go ahead without the reviewer, so it counts only from a file checked against the findings it was made from
   const findings = Object.keys(doc.items ?? {}).filter((ref) => ref.startsWith('finding:'));
   if (findings.length && !of) errors.push(`${findings.join(', ')}: a reviewer's findings are rated in a file of their own (review/findings-attention.json) with --of <the findings file> --sum <its sum>; without that a page counts them as unrated`);

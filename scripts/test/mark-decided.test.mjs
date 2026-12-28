@@ -121,6 +121,12 @@ test('a decided item has the sum of its wording now, or none: not the one it was
   assert.equal(next.items.b.of, 'BBBBBBBBBBBBBBBB');
   assert.equal('of' in markDecided(doc, 'a', told).items.a, false);
   assert.throws(() => markDecided(doc, 'a', told, { wording: 'nonsense' }), /of must be the sum/);
+  // a plan's items and notes are no different
+  for (const ref of ['requirements.bookings.no-overlap', 'notes.how-long']) {
+    const plan = docOf({ [ref]: item({ of: 'AAAAAAAAAAAAAAAA' }) });
+    assert.equal(markDecided(plan, ref, told, { wording: 'CCCCCCCCCCCCCCCC' }).items[ref].of, 'CCCCCCCCCCCCCCCC');
+    assert.equal('of' in markDecided(plan, ref, told).items[ref], false);
+  }
   // a finding's sum is in its record, and the file's own of ties the ratings to the findings
   const finding = markDecided(docOf({ 'finding:x': item() }), 'finding:x', { ...told, of: 'DDDDDDDDDDDDDDDD' }, { wording: 'DDDDDDDDDDDDDDDD' });
   assert.equal('of' in finding.items['finding:x'], false);
@@ -177,6 +183,15 @@ test('--wording takes a sum that starts with a hyphen, with a space or an equals
     assert.equal(run(...rest, '--wording', sum), 'finding:x: skip\n');
     assert.equal(run('--wording', sum, ...rest), 'finding:x: skip\n');
     assert.equal(run(...rest, `--wording=${sum}`), 'finding:x: skip\n');
+  }
+  // an empty one, as an unset variable gives, is a mistake and not "none given"
+  writeFileSync(record, 'finding:x:\n  origin: told\n  quote: fix it\n  of: S\na:\n  origin: told\n  quote: ok\n');
+  for (const empty of [['--wording', ''], ['--wording=']]) {
+    assert.throws(() => run(...rest, ...empty), /--wording is empty/);
+    const plain = JSON.stringify(docOf({ a: item({ of: 'AAAAAAAAAAAAAAAA' }) }));
+    writeFileSync(file, plain);
+    assert.throws(() => execFileSync(process.execPath, [script, file, '--item', 'a', '--provenance', record, ...empty], { encoding: 'utf8', stdio: 'pipe', env: ENV }), /--wording is empty/);
+    assert.equal(readFileSync(file, 'utf8'), plain);
   }
   // a forgotten sum doesn't swallow the option after it
   assert.throws(() => run('--wording', ...rest), /usage/);
