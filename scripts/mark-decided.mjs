@@ -25,10 +25,13 @@
 // the rater: nothing here reads the item, so it can't tell.
 //
 // Refused, with nothing written: an item with no rating, or no decision in the
-// record; an entry with `added`, which says it goes further; a specialist the
-// item wasn't routed to, or that the ratings' reviewer's profile doesn't say
-// decides alone; ratings made from another version of the findings file; a
-// decision on a finding whose `of` isn't the wording given.
+// record; an entry with `added`, which says it goes further; a specialist that
+// the ratings' reviewer's profile doesn't say decides alone, or that the item
+// wasn't routed to (one with no specialist, as after an earlier marking, passes
+// when it is rated Skip, the reviewer didn't decide it, only one specialist
+// decides alone and the decision isn't older than the one it was marked with);
+// ratings made from another version of the findings file; a decision on a
+// finding whose `of` isn't the wording given.
 
 import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,6 +56,17 @@ export function decidesAlone(profile) {
   return out;
 }
 
+// An item with no specialist was marked before, which clears the name, or was
+// never routed. Then only the caller's record says it was the specialist's, so
+// it can't take off the reviewer what the rater left with them.
+function checkUnrouted(ref, old, entry, date, alone) {
+  const was = old.factors.decided ?? {};
+  if (was.origin === 'told') throw new Error(`the reviewer decided ${ref}, so a specialist's decision doesn't replace theirs: keep their entry, and add a specialist-review block`);
+  if (old.level !== 'skip') throw new Error(`${ref} wasn't routed to the ${entry.specialist} specialist, and is rated ${old.level} for the reviewer: have it rated`);
+  if (alone.size > 1) throw new Error(`${ref} names no specialist, and more than one decides alone, so it can't be told whose it is: have it rated`);
+  if (was.origin === 'specialist' && was.date && date && String(date) < String(was.date)) throw new Error(`the decision on record for ${ref} is older than the one it was marked with: put the record right first`);
+}
+
 // `doc` with item `ref` decided, as `entry`, its provenance entry, says. Throws
 // when it can't be. `alone`: decidesAlone's set. `wording`: the sum of its wording
 // now, which a finding needs.
@@ -73,9 +87,10 @@ export function markDecided(doc, ref, entry, { alone = new Set(), wording = null
   const date = entry.date instanceof Date ? entry.date.toISOString().slice(0, 10) : entry.date;
   const by = { origin: entry.origin, ...(date ? { date: String(date) } : {}) };
   if (entry.origin === 'specialist') {
-    if (!old.specialist || key(old.specialist) !== key(entry.specialist)) throw new Error(`${ref} wasn't routed to the ${entry.specialist} specialist`);
+    if (old.specialist && key(old.specialist) !== key(entry.specialist)) throw new Error(`${ref} wasn't routed to the ${entry.specialist} specialist`);
     if (!alone.has(key(entry.specialist))) throw new Error(`the reviewer's profile doesn't say that the ${entry.specialist} specialist decides alone, so the reviewer has to approve its decision`);
     if (!entry.decision) throw new Error(`the provenance record doesn't say what the specialist decided on ${ref}`);
+    if (!old.specialist) checkUnrouted(ref, old, entry, by.date, alone);
     item.specialist = null;
     item.factors = { ...old.factors, decided: { value: 'yes', ...by, why: String(entry.decision).trim() } };
   } else {

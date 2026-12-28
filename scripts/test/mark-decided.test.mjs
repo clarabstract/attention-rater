@@ -36,6 +36,37 @@ test('a specialist settles what was routed to it, only when the profile says it 
   assert.throws(() => markDecided(doc, 'o', { origin: 'specialist', specialist: 'security', decision: 'd' }, { alone }), /wasn't routed/);
 });
 
+test('one a specialist decided is marked again after its text or the decision changed', () => {
+  const entry = { origin: 'specialist', specialist: 'security', decision: 'tokens rotate', date: '2026-12-24' };
+  const once = markDecided(docOf({ a: item({ specialist: 'security' }) }), 'a', entry, { alone, wording: 'AAAAAAAAAAAAAAAA' });
+  assert.equal(once.items.a.specialist, null);
+  const again = (over = {}, options = {}) => markDecided(once, 'a', { ...entry, ...over }, { alone, wording: 'BBBBBBBBBBBBBBBB', ...options }).items.a;
+  assert.deepEqual([again().level, again().of], ['skip', 'BBBBBBBBBBBBBBBB']);
+  assert.equal(again({ decision: 'tokens rotate daily', date: '2026-12-25' }).factors.decided.why, 'tokens rotate daily');
+  assert.throws(() => again({ date: '2026-12-23' }), /older than/);
+  assert.throws(() => again({ specialist: 'test-adequacy' }), /decides alone/);
+  assert.throws(() => again({ origin: 'own' }), /no decision on a/);
+  // the rating doesn't say who decided it, so it has to be plain from the profile
+  const two = new Set([...alone, 'database']);
+  assert.throws(() => again({}, { alone: two }), /more than one/);
+  assert.throws(() => again({ specialist: 'database' }, { alone: two }), /more than one/);
+  assert.equal(markDecided(docOf({ a: item({ specialist: 'security' }) }), 'a', entry, { alone: two }).items.a.level, 'skip', 'a routed one says who');
+});
+
+test('one never routed to the specialist is marked only when nothing of it is the reviewer\u2019s to see', () => {
+  const entry = { origin: 'specialist', specialist: 'security', decision: 'd', date: '2026-12-24' };
+  const low = f('low');
+  const rated = (decided, over = {}) => docOf({ a: item({ factors: { decided, uncertainty: low, impact: f('medium'), leverage: f('medium') }, level: 'skip', step: 4, ...over }) });
+  const own = f('partly', { origin: 'own' });
+  assert.deepEqual([markDecided(rated(own), 'a', entry, { alone }).items.a.step], [1]);
+  for (const level of ['maybe', 'review']) assert.throws(() => markDecided(rated(own, { level }), 'a', entry, { alone }), /wasn't routed.*have it rated/);
+  // the reviewer's own decision is never replaced
+  assert.throws(() => markDecided(rated(f('yes', { origin: 'told', quote: 'q' })), 'a', entry, { alone }), /the reviewer decided/);
+  assert.throws(() => markDecided(docOf({}), 'a', entry, { alone }), /no rating/);
+  // nor does one specialist settle what is with another
+  assert.throws(() => markDecided(rated(own, { specialist: 'privacy' }), 'a', entry, { alone }), /wasn't routed/);
+});
+
 test('the reviewer deciding it leaves one a specialist has not seen with it, and settles one it handed back', () => {
   const back = { specialist: 'security', outcome: 'cant-decide', why: 'w' };
   const doc = docOf({ waits: item({ specialist: 'security' }), back: item({ specialist: 'security', specialistReview: back }) });
