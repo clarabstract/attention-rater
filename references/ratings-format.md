@@ -6,7 +6,7 @@ Findings of a review (spec-reviewer's) have a ratings file of their own, `review
 
 Everything else is rated in `review/attention.json` in the folder under review (the solution folder, or the package root). JSON, so the script that checks it needs no YAML library.
 
-Each time it's written, the file holds every item the rater has been asked to rate that still exists. When only some were asked about, those are rated afresh and the others are carried over as they were. One is dropped when it's no longer in the plan or contract, nor in the provenance record. A rating doesn't record the text it was made of, so an item that changed has to be asked about. An item that isn't in it counts as not rated.
+Each time it's written, the file holds every item the rater has been asked to rate that still exists. When only some were asked about, those are rated afresh and the others are carried over as they were, their `of` included. One is dropped when it's no longer in the plan or contract, nor in the provenance record. A contract's item says in `of` which text it was rated on, so its caller can tell a rating made of other text. A plan's items have no such sum yet, so one that changed has to be asked about: nothing here shows it was missed. An item that isn't in it counts as not rated.
 
 The planner's notes are rated here too, keyed `notes.<key>`. It replaces item and note levels in the planner's `presentation.yaml`, because the popup needs every factor's value and reason.
 
@@ -20,7 +20,7 @@ See [example-ratings.json](example-ratings.json).
 | `reviewer` | The reviewer the items were rated for |
 | `skill` | The skill whose items these are |
 | `scope` | The solution or package name |
-| `rated` | YYYY-MM-DD |
+| `rated` | When the last rating was made, in UTC: `2026-12-05T17:30:00Z`. Older files have only the day. `mark-decided.mjs` doesn't change it |
 | `of` | Only for items read from a file that each run replaces: the SHA-256 of that file's text with `\n` line ends, in hex, taken before the items were read and written by `apply-rule.mjs --of <file> --sum <sum>`. Findings' ratings need it: without it, or once the file reads differently, they count for nothing and every finding is unrated |
 | `items` | Keyed by item reference, as in the provenance record |
 
@@ -34,6 +34,7 @@ Each item:
 | `factors.leverage` | rater | `value`, `why`. Shown as "reviewer leverage" in full |
 | `specialist` | rater | The profile specialist the item goes to, or `null` |
 | `specialistReview` | rater | Only when the specialist looked and couldn't decide: `{ specialist, outcome: "cant-decide", why, date }`, copied from the provenance record. The item's route goes back to `reviewer` |
+| `of` | rater, `mark-decided.mjs` | Only for a contract's item, such as `"of": "74M_Yxz6E9EgxG4c"`: the sum of what the item said when it was rated, as the caller gave it (spec-component's `goes-ahead.mjs --before-rating` prints it as `[of <sum>]`). An item that was reworded and rated the same is told by it from one that wasn't rated again. Copied, never worked out: with none given it's left out. After a decision it's the sum `mark-decided.mjs` was given, or gone. `apply-rule.mjs` checks its form, not whether it is right. Not the file's own `of`, above |
 | `level` | apply-rule | `review`, `maybe` or `skip` |
 | `route` | apply-rule | `reviewer` or `specialist:<name>` |
 | `step` | apply-rule | Which rule step decided the level, 1 to 4 |

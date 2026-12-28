@@ -113,6 +113,19 @@ test('the command: findings need the file they were rated from, as it was then',
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).of, textSum('findings: []\n'));
 });
 
+test('a decided item has the sum of its wording now, or none: not the one it was rated on', () => {
+  const told = { origin: 'told', quote: 'q' };
+  const doc = docOf({ a: item({ of: 'AAAAAAAAAAAAAAAA' }), b: item({ of: 'BBBBBBBBBBBBBBBB' }) });
+  const next = markDecided(doc, 'a', told, { wording: '-CCCCCCCCCCCCCCC' });
+  assert.equal(next.items.a.of, '-CCCCCCCCCCCCCCC');
+  assert.equal(next.items.b.of, 'BBBBBBBBBBBBBBBB');
+  assert.equal('of' in markDecided(doc, 'a', told).items.a, false);
+  assert.throws(() => markDecided(doc, 'a', told, { wording: 'nonsense' }), /of must be the sum/);
+  // a finding's sum is in its record, and the file's own of ties the ratings to the findings
+  const finding = markDecided(docOf({ 'finding:x': item() }), 'finding:x', { ...told, of: 'DDDDDDDDDDDDDDDD' }, { wording: 'DDDDDDDDDDDDDDDD' });
+  assert.equal('of' in finding.items['finding:x'], false);
+});
+
 test('"Cases only" never lets a test specialist settle an item', () => {
   const only = decidesAlone(CASES_ONLY);
   assert.deepEqual([...only], ['security']);

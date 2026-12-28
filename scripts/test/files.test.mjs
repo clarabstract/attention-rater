@@ -216,6 +216,27 @@ test('apply-rule --of ties the ratings to the file they were made from; --check 
   assert.equal(readFileSync(file, 'utf8'), text);
 });
 
+test('an item keeps the sum of the text it was rated on, and one that is no sum is refused', () => {
+  const doc = example();
+  const [ref, other] = Object.keys(doc.items);
+  for (const of of ['74M_Yxz6E9EgxG4c', '-4M_Yxz6E9EgxG4c']) {
+    doc.items[ref].of = of;
+    delete doc.items[ref].level;
+    assert.deepEqual(applyRule(doc).errors, []);
+    assert.equal(doc.items[ref].of, of);
+    assert.equal('of' in doc.items[other], false, 'one with none is left without');
+  }
+  for (const of of ['', 'short', '74M_Yxz6E9EgxG4c ', '[of 74M_Yxz6E9Eg]', 'a'.repeat(64), 7, null]) {
+    doc.items[ref].of = of;
+    assert.match(applyRule(doc).errors.join(), /: of must be the sum the caller gave/, String(of));
+  }
+});
+
+test('rated is a day, or a day and a time with its zone', () => {
+  for (const rated of ['2026-12-27', '2026-12-27T22:47:48Z', '2026-12-27T22:47:48.054Z', '2026-12-27T18:03:18-07:00']) assert.deepEqual(applyRule({ ...example(), rated }).errors, [], rated);
+  for (const rated of ['yesterday', '2026-12-27 22:47', '2026-12-27T22:47:48', '27-12-2026', 20261227]) assert.match(applyRule({ ...example(), rated }).errors.join(), /rated must be/, String(rated));
+});
+
 test('apply-rule refuses a finding rated without --of, as in the default review/attention.json, and writes nothing', () => {
   const dir = mkdtempSync(join(tmpdir(), 'rater-'));
   const file = join(dir, 'attention.json');

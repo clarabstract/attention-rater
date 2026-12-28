@@ -3,7 +3,7 @@
 // again: the reviewer decided it, or a specialist that decides alone did. The
 // other factors stay as the rater judged them; the rule gives the new level.
 //
-//   node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <file> --wording <sum>]
+//   node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <file>] [--wording <sum>]
 //
 // --provenance: the record that says who decided it, written first. The words
 //   and the date come from there. `told` with a quote is the reviewer's own
@@ -14,6 +14,10 @@
 //   as the review page's `findings` command prints it (`[of <sum>]`). The
 //   page's package owns how that sum is made, so it's handed over, not worked
 //   out here.
+// --wording for an item of a contract: the sum of what it says now, as
+//   spec-component's goes-ahead.mjs --before-rating prints it. It becomes the
+//   item's `of`. Without it the item has none any more: the one it was rated
+//   on may be of text from before the decision.
 //
 // Only for an item that now goes no further than the decision. One that adds
 // something nobody decided, or was reworded for another reason, goes back to
@@ -49,8 +53,8 @@ export function decidesAlone(profile) {
 }
 
 // `doc` with item `ref` decided, as `entry`, its provenance entry, says. Throws
-// when it can't be. `alone`: decidesAlone's set. `wording`: for a finding, the
-// sum of its wording now.
+// when it can't be. `alone`: decidesAlone's set. `wording`: the sum of its wording
+// now, which a finding needs.
 export function markDecided(doc, ref, entry, { alone = new Set(), wording = null } = {}) {
   const old = Object.hasOwn(doc?.items ?? {}, ref) ? doc.items[ref] : null;
   if (!old?.factors) throw new Error(`${ref} has no rating: have it rated`);
@@ -62,7 +66,8 @@ export function markDecided(doc, ref, entry, { alone = new Set(), wording = null
     if (!entry.of) throw new Error(`the provenance record doesn't say which wording of ${ref} was decided on (its of), so the decision doesn't count`);
     if (String(entry.of) !== wording) throw new Error(`the decision on ${ref} was made on another wording of it, so it doesn't count`);
   }
-  const { specialistReview, ...item } = old;
+  const { specialistReview, of: _ratedOn, ...item } = old;
+  if (wording && !finding) item.of = wording;
   const date = entry.date instanceof Date ? entry.date.toISOString().slice(0, 10) : entry.date;
   const by = { origin: entry.origin, ...(date ? { date: String(date) } : {}) };
   if (entry.origin === 'specialist') {
@@ -96,7 +101,7 @@ function joinWording(argv) {
 }
 
 function main(argv) {
-  const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file> --wording <sum>]';
+  const usage = 'usage: node mark-decided.mjs <ratings.json> --item <ref> --provenance <file> [--reviewers-root <root>] [--of <findings file>] [--wording <sum>]';
   let v;
   let files;
   try {

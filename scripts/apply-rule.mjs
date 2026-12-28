@@ -25,6 +25,8 @@ import { rate, FACTORS, DECIDED_VALUES, SCALE_VALUES } from './rule.mjs';
 
 export const ORIGINS = ['told', 'built-on', 'own', 'from-solution', 'specialist'];
 const WHY_MAX = 200;
+const SUM = /^[\w-]{16}$/; // as spec-component's goes-ahead.mjs --before-rating prints it
+const DAY_OR_TIME = /^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d))?$/;
 
 // A test case written as Given ... When ... Then. Those words are ordinary
 // ones too, so in lower case, or apart from each other, more has to fit:
@@ -74,6 +76,7 @@ export function checkItem(ref, item) {
     if (d.value === 'yes' && d.origin === 'own') errors.push(`${ref}: decided is yes but origin is own`);
     if (d.value === 'no' && d.origin !== 'own') errors.push(`${ref}: decided is no but origin is ${d.origin} (use partly if the agent added to it)`);
   }
+  if (item.of !== undefined && !(typeof item.of === 'string' && SUM.test(item.of))) errors.push(`${ref}: of must be the sum the caller gave for the item, 16 letters, digits, _ or -; with none given, leave it out`);
   if (item.specialist !== undefined && item.specialist !== null && (typeof item.specialist !== 'string' || !item.specialist)) {
     errors.push(`${ref}: specialist must be a name or null`);
   }
@@ -95,6 +98,7 @@ export function applyRule(doc) {
   for (const key of ['reviewer', 'skill', 'scope']) {
     if (typeof doc[key] !== 'string' || !doc[key]) errors.push(`top-level ${key} missing`);
   }
+  if (doc.rated !== undefined && !DAY_OR_TIME.test(typeof doc.rated === 'string' ? doc.rated : '')) errors.push('top-level rated must be the time of the rating, such as 2026-12-05T17:30:00Z, or in an older file its day');
   for (const [ref, item] of Object.entries(doc.items)) {
     const itemErrors = checkItem(ref, item);
     errors.push(...itemErrors);
