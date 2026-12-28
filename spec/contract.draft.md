@@ -230,27 +230,35 @@ None
   that starts with a hyphen is taken like any other.
   `decided` becomes `yes`, with the words and date from the record,
   the other factors stay, and the level becomes `skip`. It prints
-  `<ref>: skip`. After a specialist's decision the item names no
-  specialist. After the reviewer's it still goes to its specialist,
-  and the line ends `, still with specialist:<name>`, unless that
-  one handed it back or the record's block about it says `decided` or
-  `agrees`. For a finding, the block's own `of` has to be the wording
-  now as well.
+  `<ref>: skip`. An item whose rating the reviewer corrected to more
+  than `skip` is rated again, and never marked on a decision from
+  before that. It finds the correction in their log, when it has the
+  root, and for a specialist's decision also in the `answers.yaml`
+  beside the ratings. It compares days: on the same day a specialist's
+  decision counts as the earlier one and the reviewer's own words as
+  the later, and a decision with no date as earlier than any. After a
+  specialist's decision the item names no specialist. After the
+  reviewer's it still goes to its specialist, and the line ends `,
+  still with specialist:<name>`, unless that one handed it back or the
+  record's block about it says `decided` or `agrees`. For a finding,
+  the block's own `of` has to be the wording now as well.
 
   Exit 0: done. Exit 1, with `Nothing written: <why>` on stderr: the
   item has no rating; the record has no `told` entry with a quote or
   `specialist` entry with a decision for it; the entry has `added`;
   the profile of the reviewer the ratings are for doesn't say that
-  specialist decides alone; the item is with another specialist; it
-  is with none, as after an earlier marking, and is above `skip`, was
-  decided by the reviewer, was marked with a later decision, or could
-  be another's because more than one specialist decides alone; the
-  findings file isn't the one that was rated; the entry on a finding
-  has no `of`, or another than the wording now; a specialist's
-  decision is over one line or 200 characters, a limit the reviewer's
-  own words don't have; the decision or the words read like a test
-  case; anything else in the ratings breaks the format; a file can't
-  be read; `--of` or `--wording` is missing for a finding;
+  specialist decides alone; the item is with another specialist; the
+  rating says the reviewer decided it, and the entry that a specialist
+  did; it is with no specialist, as after an earlier marking, and its
+  factors give more than `skip`, it was marked with a later decision,
+  or it could be another's because more than one specialist decides
+  alone; the reviewer has since corrected its rating to more than
+  `skip`; the findings file isn't the one that was rated; the entry on
+  a finding has no `of`, or another than the wording now; a
+  specialist's decision is over one line or 200 characters, a limit
+  the reviewer's own words don't have; the decision or the words read
+  like a test case; anything else in the ratings breaks the format; a
+  file can't be read; `--of` or `--wording` is missing for a finding;
   `--wording` is empty, whatever the item; or there is no root for a
   specialist's decision. Exit 2: an option it doesn't know or that
   lacks its value, or no ratings file, `--item` or `--provenance`.
@@ -395,15 +403,25 @@ None
   - whether its cases would catch an implementation that breaks the
     statement
   - which cases to add, change or drop
-  - when a component fails a case, whether the case follows from the
-    statement
+  - when a component fails a case of a requirement that the security
+    specialist decided or agreed with, whether the case follows from
+    the statement
 
-  The reviewer isn't asked about any of it. After a failure they are
-  told, by the requirement's name, whether the case, the statement or
-  the code was wrong, and whether a case was changed or dropped.
+  The reviewer is asked only if the specialists can't settle it, as
+  after the third look (`three-looks-at-most`). After a failure they
+  are told, by the requirement's name, whether the case, the
+  statement or the code was wrong, and whether a case was changed or
+  dropped.
   Where the profile doesn't leave the cases to it, it reports what it
   finds and the reviewer decides.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
+- `reviewer-settles-failures`: when a component fails a test case,
+  the reviewer decides what is wrong: the case, the statement or the
+  code. If the security specialist decided the requirement or agreed
+  with it, and the profile leaves its cases to a test specialist, the
+  specialists settle that instead, and the reviewer is told the
+  result.
+  @spec(spec-pipeline:requirements.test-cases.person-settles-failures)
 - `test-specialist-leaves-the-plan`: it settles nothing the plan
   promises: not a statement's wording, who may do what, an item or a
   finding. A statement that can't be tested as it is worded goes to
