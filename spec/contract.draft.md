@@ -11,7 +11,7 @@ themselves, and follow its rules for a specialist's review.
 
 | Name | Required | Meaning | Serves |
 | --- | --- | --- | --- |
-| `items` | Yes | The reference of each item to rate, in the caller's own scheme, and where to read it. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
+| `items` | Yes | The reference of each item to rate, in the caller's own scheme, and where to read it, and for a contract's item the sum of what it says now. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md). An item with no entry, or a `told` one with no quote, is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
 | `stakes` | Yes | What happens if the thing being planned or built goes wrong. Impact is judged by it. A package's are read from its slices | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `reviewers-root` | Yes | The folder that holds a folder for each reviewer. `REVIEWERS_ROOT` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
@@ -27,19 +27,22 @@ themselves, and follow its rules for a specialist's review.
   a reason, then the level, the route and the rule's step. Each
   time it's written it holds every item it has been asked to rate
   that still exists. Those not asked about this time are carried over
-  as they were, even if their text changed: a rating doesn't say what
-  text it was made of. An item is gone, and dropped, when it is no
-  longer in the plan or contract, nor in the provenance record. It
-  never holds a finding.
+  as they were. A contract's item holds, as `of`, the sum its caller
+  gave for it when it was rated, so the caller can tell a rating made
+  of other text. A plan's items have no such sum yet: one whose text
+  changed keeps its old rating until it is asked about. `rated` is
+  the time of the last rating, in UTC. An item is gone, and dropped,
+  when it is no longer in the plan or contract, nor in the provenance
+  record. It never holds a finding.
   Format, with an example beside it:
-  https://github.com/clarabstract/attention-rater/blob/v0.2/references/ratings-format.md
+  https://github.com/clarabstract/attention-rater/blob/v0.3/references/ratings-format.md
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
 - `review/findings-attention.json`: the ratings of a reviewer's
   findings, in the same format, keyed `finding:<id>`. Its `of` is the
   sum of the findings file they were made from. Once that file reads
   differently, they count for nothing. Format:
-  https://github.com/clarabstract/attention-rater/blob/v0.2/references/ratings-format.md
+  https://github.com/clarabstract/attention-rater/blob/v0.3/references/ratings-format.md
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `<reviewers-root>/<reviewer>/calibration.jsonl`: the reviewer's
   log, one JSON object a line: ratings they corrected, and mistakes
@@ -187,10 +190,11 @@ None
 
   Exit 0: done. Exit 1, with the reasons on stderr and nothing
   written: the file breaks the format, as a `told` item without a
-  quote does; it rates a finding without
-  `--of`; the file named by `--of` no longer has the sum given; or,
-  with `--check`, a level isn't the rule's or `of` isn't that file's
-  sum; or a file can't be read. Exit 2: wrong usage.
+  quote does, or an item whose own `of` isn't 16 letters, digits, `_`
+  or `-`, though whether that sum is right it can't tell; it rates a
+  finding without `--of`; the file named by `--of` no longer has the
+  sum given; or, with `--check`, a level isn't the rule's or `of`
+  isn't that file's sum; or a file can't be read. Exit 2: wrong usage.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `mark-decided.mjs`: marks a rated item as decided, without another
   rating, once the provenance record says who decided it. It is only
@@ -200,13 +204,16 @@ None
   ```
   mark-decided.mjs <ratings> --item <ref> --provenance <file>
       [--reviewers-root <root>]
-      [--of <findings file> --wording <sum>]
+      [--of <findings file>] [--wording <sum>]
   ```
 
   `--reviewers-root`, or `REVIEWERS_ROOT`, is needed when a
   specialist decided it. `--of` and `--wording` are needed for a
   finding: the file it was rated from, and the sum of its wording
-  now, as the review page's `findings` command prints it. A sum that
+  now, as the review page's `findings` command prints it. For an item
+  of a contract `--wording` is optional: the sum of what it says now,
+  which becomes its `of`. Without it the item has no `of` any more,
+  since the text may have changed after it was rated. A sum that
   starts with a hyphen is taken like any other.
   `decided` becomes `yes`, with the words and date from the record,
   the other factors stay, and the level becomes `skip`. It prints
