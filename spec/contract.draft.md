@@ -240,8 +240,11 @@ None
   Exit 0: done. Exit 1, with `Nothing written: <why>` on stderr: the
   item has no rating; the record has no `told` entry with a quote or
   `specialist` entry with a decision for it; the entry has `added`;
-  the item wasn't routed to that specialist, or the profile of the
-  reviewer the ratings are for doesn't say it decides alone; the
+  the profile of the reviewer the ratings are for doesn't say that
+  specialist decides alone; the item is with another specialist; it
+  is with none, as after an earlier marking, and is above `skip`, was
+  decided by the reviewer, was marked with a later decision, or could
+  be another's because more than one specialist decides alone; the
   findings file isn't the one that was rated; the entry on a finding
   has no `of`, or another than the wording now; a specialist's
   decision is over one line or 200 characters, a limit the reviewer's
