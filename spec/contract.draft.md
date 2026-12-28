@@ -85,9 +85,10 @@ None
     It is `high` for an item that decides something that is always
     the reviewer's (`profile-says-what-is-theirs`), or anything about
     security, who may see or do what above all. Only a specialist that
-    decides alone lowers that, for an item that is routed to it or
-    that the record says it decided, and never for what it couldn't
-    decide. A note decided elsewhere is the one exception
+    decides alone lowers that, and for security only the security
+    specialist that does, for an item that is routed to it or that the
+    record says it decided, and never for what it couldn't decide. A
+    note decided elsewhere is the one exception
     (`skips-decided-elsewhere`). Specialties come only from the
     profile
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
@@ -311,8 +312,8 @@ None
   names in the section whose heading starts with `Always mine`. A
   section that leaves one of the three out doesn't give it away.
   Security decisions are the reviewer's whatever the profile says
-  there, until a specialist that decides alone has the item, so none
-  counts as somebody else's when nobody has it.
+  there, until the security specialist that decides alone has the
+  item, so none counts as somebody else's when nobody has it.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
   @spec(partly: "spec-pipeline:requirements.setup.any-computer")
