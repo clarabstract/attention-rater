@@ -131,13 +131,17 @@ None
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `routes-to-specialists`: an item in the area of a specialist that
   the profile names carries that name, in lower case with hyphens, as
-  `specialist`. When more than one fits, an item that decides who may
-  see or do what carries a security specialist that decides alone. It
-  is `null` once that specialist decided the item or agreed with the
-  reviewer's decision. An item it handed back is
-  rated `high` for uncertainty, so it is `review`, goes back to the
-  reviewer, and carries the specialist's reason. One decided but
-  still to be approved keeps its specialist.
+  `specialist`. An item that decides anything about security, who may
+  see or do what included, carries the security specialist that
+  decides alone, whatever other area it is in. If the profile names
+  none, it carries no specialist and is rated as the reviewer's own,
+  unless the reviewer already decided it. No other specialist's
+  decision or agreement settles it. `specialist` is also `null` once
+  the specialist it carries decided the item or agreed with the
+  reviewer's decision. An item it handed back is rated `high` for
+  uncertainty, so it is `review`, goes back to the reviewer, and
+  carries the specialist's reason. One decided but still to be
+  approved keeps its specialist.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `reads-the-log`: every rating takes into account the ratings this
   reviewer corrected, and the mistakes that got past a low one.
@@ -305,8 +309,7 @@ None
   use and how it is designed are always the reviewer's, which is
   their role in this pipeline. So is whatever else their `profile.md`
   names in the section whose heading starts with `Always mine`. A
-  section that leaves one of the three out doesn't give it away: only
-  a profile that says plainly that somebody else decides it does.
+  section that leaves one of the three out doesn't give it away.
   Security decisions are the reviewer's whatever the profile says
   there, until a specialist that decides alone has the item, so none
   counts as somebody else's when nobody has it.
@@ -343,9 +346,11 @@ None
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `other-specialists-decide-half`: a specialist that doesn't decide
   alone settles only how the item works. What people get still goes
-  to the reviewer, and its decision waits for their approval. Who may
-  see or do what goes to a security specialist that decides alone, if
-  the profile names one, and otherwise to the reviewer.
+  to the reviewer, and its decision waits for their approval.
+  Security, who may see or do what included, is never theirs, nor that
+  of another specialist that decides alone in some other area: it goes
+  to a security specialist that decides alone, if the profile names
+  one, and otherwise to the reviewer.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-answer-recorded`: the specialist returns its decision,
   why, and what it checked, and writes no file. The caller records
