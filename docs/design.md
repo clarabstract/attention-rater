@@ -15,7 +15,7 @@ An independent agent that decides which items a person reviews. It rates plan it
 | **Already decided** | The item goes no further than a decision the person made. Values: yes / partly / no. | The provenance record of the skill that wrote the item (below). The rater checks the item against the quoted decision. |
 | **Agent uncertainty** | How unsure the agent was about the item: does it actually know what to do here? | Judged by the rater itself, never taken from the writing agent's word. Signs: no source for the choice, a guess stated as fact, a reasonable alternative nobody mentioned. Agents are more often wrongly confident than openly unsure, so the rater looks for those signs actively. |
 | **Impact if wrong** | How costly or hard to undo a mistake would be, at this plan's stakes. | The rater's judgement. |
-| **Reviewer leverage** | How much this reviewer's review adds. | The reviewer profile: functionality, usability and product design, unless it says plainly that somebody else decides one, what its "Always mine" section adds, and their specialties. Security decisions are theirs too, whatever it says, unless a specialist that decides alone has the item. |
+| **Reviewer leverage** | How much this reviewer's review adds. | The reviewer profile: functionality, usability and product design whatever it says, what its "Always mine" section adds, and their specialties. Security decisions are theirs too, whatever it says, unless the security specialist decides alone and has the item. |
 
 Always write "reviewer leverage" in full, never just "leverage".
 
@@ -39,7 +39,7 @@ Checked top to bottom. The first step that applies wins.
 - **Earlier decisions count.** Step 1 covers decisions the person made in an earlier plan or spec too, as long as the provenance record quotes them. An exact match is Skip; it isn't asked again.
 - **Provisional defaults.** When the reviewer is away, an item rated low impact and low agent uncertainty can go ahead on the agent's proposal, recorded as `own` and marked provisional. Overruling it later costs rework on whatever was built on it, so this never applies to anything rated higher.
 - A test specialist the profile marks `Cases only` settles the test cases of what a specialist that decides alone has decided or agreed with (every such specialist, unless the profile names the ones it covers), and nothing else. Cases aren't rated items, so the rule never sees them. See "Test cases" in SKILL.md.
-- Security: an item routes to the security specialist as the reviewer profile says. If that specialist decides alone, it decides the policy half too (who may do what). Otherwise the policy and usability half is rated by this rule like anything else. When another specialist, one that doesn't decide alone, has an item, who may see or do what still goes to the security specialist that does.
+- Security: an item routes to the security specialist as the reviewer profile says. If that specialist decides alone, it decides the policy half too (who may do what). Otherwise the policy and usability half is rated by this rule like anything else. No other specialist settles anything about security, not even one that decides alone in its own area: without a security specialist that decides alone, it's the reviewer's.
 
 The rule was derived from Clara rating 15 example items. It fits all 15, but it was written to fit them, so the calibration log is what really tests it.
 
