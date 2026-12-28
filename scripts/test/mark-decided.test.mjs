@@ -44,6 +44,7 @@ test('one a specialist decided is marked again after its text or the decision ch
   assert.deepEqual([again().level, again().of], ['skip', 'BBBBBBBBBBBBBBBB']);
   assert.equal(again({ decision: 'tokens rotate daily', date: '2026-12-25' }).factors.decided.why, 'tokens rotate daily');
   assert.throws(() => again({ date: '2026-12-23' }), /older than/);
+  assert.throws(() => again({ date: undefined }), /older than/, 'one with no date can be from any time');
   assert.throws(() => again({ specialist: 'test-adequacy' }), /decides alone/);
   assert.throws(() => again({ origin: 'own' }), /no decision on a/);
   // the rating doesn't say who decided it, so it has to be plain from the profile
@@ -59,12 +60,76 @@ test('one never routed to the specialist is marked only when nothing of it is th
   const rated = (decided, over = {}) => docOf({ a: item({ factors: { decided, uncertainty: low, impact: f('medium'), leverage: f('medium') }, level: 'skip', step: 4, ...over }) });
   const own = f('partly', { origin: 'own' });
   assert.deepEqual([markDecided(rated(own), 'a', entry, { alone }).items.a.step], [1]);
-  for (const level of ['maybe', 'review']) assert.throws(() => markDecided(rated(own, { level }), 'a', entry, { alone }), /wasn't routed.*have it rated/);
+  const above = (over, level) => markDecided(docOf({ a: item({ factors: { decided: own, uncertainty: low, impact: f('medium'), leverage: f('high'), ...over }, level }) }), 'a', entry, { alone });
+  assert.throws(() => above({}, 'maybe'), /wasn't routed.*rated maybe.*have it rated/);
+  assert.throws(() => above({ impact: f('high') }, 'review'), /wasn't routed.*rated review.*have it rated/);
+  // the level in the file is from before the rater changed the factors, and apply-rule.mjs hasn't run since
+  assert.throws(() => above({}, 'skip'), /rated maybe/);
   // the reviewer's own decision is never replaced
   assert.throws(() => markDecided(rated(f('yes', { origin: 'told', quote: 'q' })), 'a', entry, { alone }), /the reviewer decided/);
   assert.throws(() => markDecided(docOf({}), 'a', entry, { alone }), /no rating/);
+  // whoever the item is with
+  const told = f('partly', { origin: 'told', quote: 'q' });
+  assert.throws(() => markDecided(rated(told, { specialist: 'security', route: 'specialist:security' }), 'a', entry, { alone }), /the reviewer decided/);
+  const agrees = { origin: 'told', quote: 'q', 'specialist-review': { specialist: 'security', outcome: 'agrees' } };
+  assert.equal(markDecided(rated(told, { specialist: 'security', route: 'specialist:security' }), 'a', agrees, { alone }).items.a.route, 'reviewer');
   // nor does one specialist settle what is with another
   assert.throws(() => markDecided(rated(own, { specialist: 'privacy' }), 'a', entry, { alone }), /wasn't routed/);
+});
+
+test('an item the reviewer pulled back is never marked on a decision from before that', () => {
+  const doc = docOf({ a: item({ specialist: 'security' }) });
+  const mark = (entry, ...corrections) => markDecided(doc, 'a', entry, { alone, corrections }).items.a.level;
+  const by = (date) => ({ origin: 'specialist', specialist: 'security', decision: 'd', date });
+  const told = (date) => ({ origin: 'told', quote: 'q', date });
+  const back = (date, to = 'review') => ({ date, level: { from: 'skip', to } });
+  assert.throws(() => mark(by('2026-12-24'), back('2026-12-25')), /the reviewer corrected the rating of a.*have it rated/);
+  assert.throws(() => mark(by('2026-12-24'), back('2026-12-24')), /corrected/, 'which came first that day is unknown');
+  assert.throws(() => mark(by('2026-12-24'), back(null)), /corrected/, 'not logged yet');
+  assert.throws(() => mark(by(undefined), back('2026-12-20')), /corrected/);
+  assert.equal(mark(by('2026-12-26'), back('2026-12-25')), 'skip');
+  assert.equal(mark(by('2026-12-24'), back('2026-12-25', 'skip')), 'skip', 'one that leaves it at Skip pulls nothing back');
+  // their own words: usually said while correcting
+  assert.equal(mark(told('2026-12-25'), back('2026-12-25')), 'skip');
+  assert.equal(mark(told('2026-12-25'), back(null)), 'skip');
+  assert.throws(() => mark(told('2026-12-24'), back('2026-12-25')), /corrected/);
+});
+
+test('the command finds the reviewer\u2019s corrections in their log and in the answers beside the ratings', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mark-'));
+  mkdirSync(join(dir, 'people/ann'), { recursive: true });
+  writeFileSync(join(dir, 'people/ann/profile.md'), PROFILE);
+  const file = join(dir, 'attention.json');
+  const text = JSON.stringify(docOf({ a: item({ specialist: 'security' }), 'notes.n': item({ specialist: 'security' }) }));
+  const record = join(dir, 'provenance.yaml');
+  const entry = (origin) => `  origin: ${origin}\n  specialist: security\n  decision: d\n  quote: q\n  date: 2026-12-24\n`;
+  writeFileSync(record, `a:\n${entry('specialist')}notes.n:\n${entry('specialist')}`);
+  const script = join(dirname(fileURLToPath(import.meta.url)), '../mark-decided.mjs');
+  const run = (ref) => {
+    writeFileSync(file, text);
+    return execFileSync(process.execPath, [script, file, '--item', ref, '--provenance', record, '--reviewers-root', join(dir, 'people')], { encoding: 'utf8', stdio: 'pipe', env: ENV });
+  };
+  const log = join(dir, 'people/ann/calibration.jsonl');
+  const line = (over) => `${JSON.stringify({ date: '2026-12-25', scope: 'p', skill: 's', item: 'a', kind: 'correction', factor: 'decided', from: 'yes', to: 'no', why: 'w', level: { from: 'skip', to: 'review' }, ...over })}\n`;
+  writeFileSync(log, line({ scope: 'other' }) + line({ skill: 'other' }) + line({ item: 'b' }));
+  assert.equal(run('a'), 'a: skip\n');
+  writeFileSync(log, line({}));
+  assert.throws(() => run('a'), /corrected the rating of a/);
+  assert.equal(readFileSync(file, 'utf8'), text);
+  writeFileSync(record, `a:\n${entry('told')}notes.n:\n${entry('specialist')}`);
+  assert.throws(() => run('a'), /corrected the rating of a/);
+  writeFileSync(log, '');
+  writeFileSync(record, `a:\n${entry('specialist')}notes.n:\n${entry('specialist')}`);
+  const answers = (list) => writeFileSync(join(dir, 'answers.yaml'), `answers:\n${list}`);
+  for (const key of ['on', 'note']) {
+    answers(`  - ${key}: a\n    factors:\n      decided: no\n`);
+    assert.throws(() => run('a'), /corrected the rating of a/, key);
+  }
+  assert.equal(run('notes.n'), 'notes.n: skip\n');
+  answers('  - note: n\n    factors:\n      decided: no\n');
+  assert.throws(() => run('notes.n'), /corrected the rating of notes\.n/);
+  answers('  - on: a\n    factors:\n      decided: yes\n  - on: a\n    comment: fine\n');
+  assert.equal(run('a'), 'a: skip\n');
 });
 
 test('the reviewer deciding it leaves one a specialist has not seen with it, and settles one it handed back', () => {
