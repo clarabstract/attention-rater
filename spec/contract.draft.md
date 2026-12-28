@@ -11,7 +11,7 @@ themselves, and follow its rules for a specialist's review.
 
 | Name | Required | Meaning | Serves |
 | --- | --- | --- | --- |
-| `items` | Yes | The reference of each item to rate, in the caller's own scheme, and where to read it, and for a contract's item the sum of what it says now. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
+| `items` | Yes | The reference of each item to rate, in the caller's own scheme, where to read it, and, but for a finding, the sum of what it says now: 16 letters, digits, `_` or `-`. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md). An item with no entry, or a `told` one with no quote, is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
 | `stakes` | Yes | What happens if the thing being planned or built goes wrong. Impact is judged by it. A package's are read from its slices | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `reviewers-root` | Yes | The folder that holds a folder for each reviewer. `REVIEWERS_ROOT` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
@@ -27,13 +27,15 @@ themselves, and follow its rules for a specialist's review.
   a reason, then the level, the route and the rule's step. Each
   time it's written it holds every item it has been asked to rate
   that still exists. Those not asked about this time are carried over
-  as they were. A contract's item holds, as `of`, the sum its caller
-  gave for it when it was rated, so the caller can tell a rating made
-  of other text. A plan's items have no such sum yet: one whose text
-  changed keeps its old rating until it is asked about. `rated` is
-  the time of the last rating, in UTC. An item is gone, and dropped,
-  when it is no longer in the plan or contract, nor in the provenance
-  record. It never holds a finding.
+  as they were. Each item holds, as `of`, the sum its caller gave for
+  it when it was rated, a plan's as well as a contract's. A rating
+  counts only for the text it was made of: the caller compares `of`
+  with the item's sum now, and doesn't use a rating of other text.
+  An item rated without a sum has no `of`, and then nothing in the
+  file shows which text its rating is of. `rated` is the time of the
+  last rating, in UTC, or in an older file its day. An item is gone,
+  and dropped, when it is no longer in the plan or contract, nor in
+  the provenance record. It never holds a finding.
   Format, with an example beside it:
   https://github.com/clarabstract/attention-rater/blob/v0.3/references/ratings-format.md
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
@@ -80,13 +82,14 @@ None
   - `impact`, the same values: how costly or hard to undo a mistake
     would be, at these stakes
   - `leverage`, the same values: how much this reviewer's look adds.
-    It is `high` for an item that decides something the profile says
-    is always the reviewer's, or anything about security, who may see
-    or do what above all. Only a specialist that decides alone lowers
-    that, for an item that is routed to it or that the record says it
-    decided, and never for what it couldn't decide. A note decided
-    elsewhere is the one exception (`skips-decided-elsewhere`).
-    Specialties come only from the profile
+    It is `high` for an item that decides something that is always
+    the reviewer's (`profile-says-what-is-theirs`), or anything about
+    security, who may see or do what above all. Only a specialist that
+    decides alone lowers that, for an item that is routed to it or
+    that the record says it decided, and never for what it couldn't
+    decide. A note decided elsewhere is the one exception
+    (`skips-decided-elsewhere`). Specialties come only from the
+    profile
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `fixed-rule`: the level follows from the factors alone, by the
   first of these steps that applies:
@@ -128,8 +131,10 @@ None
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
 - `routes-to-specialists`: an item in the area of a specialist that
   the profile names carries that name, in lower case with hyphens, as
-  `specialist`. It is `null` once that specialist decided the item or
-  agreed with the reviewer's decision. An item it handed back is
+  `specialist`. When more than one fits, an item that decides who may
+  see or do what carries a security specialist that decides alone. It
+  is `null` once that specialist decided the item or agreed with the
+  reviewer's decision. An item it handed back is
   rated `high` for uncertainty, so it is `review`, goes back to the
   reviewer, and carries the specialist's reason. One decided but
   still to be approved keeps its specialist.
@@ -150,7 +155,8 @@ None
   that has no quote; those that add something their entry doesn't
   say, and what; choices that leave out or misstate what they trade;
   items where a specialist lowered `leverage` though none is set, and
-  whether the record says it decided them; that more than about one
+  whether the record says it decided them; items of a plan or a
+  contract that came without a sum; that more than about one
   item in five is `review`, if so; and any sign in the log that the
   rule itself is wrong.
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
@@ -191,7 +197,9 @@ None
   Exit 0: done. Exit 1, with the reasons on stderr and nothing
   written: the file breaks the format, as a `told` item without a
   quote does, or an item whose own `of` isn't 16 letters, digits, `_`
-  or `-`, though whether that sum is right it can't tell; it rates a
+  or `-`, though whether that sum is right it can't tell; `rated`
+  isn't a real day or a UTC time with seconds, though with `--check`
+  one in another zone passes, as an older file has; it rates a
   finding without `--of`; the file named by `--of` no longer has the
   sum given; or, with `--check`, a level isn't the rule's or `of`
   isn't that file's sum; or a file can't be read. Exit 2: wrong usage.
@@ -211,10 +219,10 @@ None
   specialist decided it. `--of` and `--wording` are needed for a
   finding: the file it was rated from, and the sum of its wording
   now, as the review page's `findings` command prints it. For an item
-  of a contract `--wording` is optional: the sum of what it says now,
-  which becomes its `of`. Without it the item has no `of` any more,
-  since the text may have changed after it was rated. A sum that
-  starts with a hyphen is taken like any other.
+  of a plan or a contract `--wording` is optional: the sum of what it
+  says now, which becomes its `of`. Without it the item has no `of`
+  any more, since the text may have changed after it was rated. A sum
+  that starts with a hyphen is taken like any other.
   `decided` becomes `yes`, with the words and date from the record,
   the other factors stay, and the level becomes `skip`. It prints
   `<ref>: skip`. After a specialist's decision the item names no
@@ -234,10 +242,10 @@ None
   decision is over one line or 200 characters, a limit the reviewer's
   own words don't have; the decision or the words read like a test
   case; anything else in the ratings breaks the format; a file can't
-  be read; `--of` or `--wording` is missing for a finding; or there
-  is no root for a specialist's decision. Exit 2: an option it
-  doesn't know or that lacks its value, or no ratings file, `--item`
-  or `--provenance`.
+  be read; `--of` or `--wording` is missing for a finding;
+  `--wording` is empty, whatever the item; or there is no root for a
+  specialist's decision. Exit 2: an option it doesn't know or that
+  lacks its value, or no ratings file, `--item` or `--provenance`.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
 - `calibration-log.mjs miss`: logs a mistake that got past a low
@@ -293,14 +301,15 @@ None
   - `summarize(entries)`: `{ total, corrections, misses }`, the last
     two being counts by a short description of each kind
   @spec(partly: "spec-pipeline:requirements.review.ratings-learn")
-- `profile-says-what-is-theirs`: what is always the reviewer's comes
-  from the section of their `profile.md` whose heading starts with
-  `Always mine`. With no such section, it is what the product does,
-  how it is to use and how it is designed, which is the reviewer's
-  role in this pipeline. Security decisions are the reviewer's
-  whatever the profile says there, until a specialist that decides
-  alone has the item, so none counts as somebody else's when nobody
-  has it.
+- `profile-says-what-is-theirs`: what the product does, how it is to
+  use and how it is designed are always the reviewer's, which is
+  their role in this pipeline. So is whatever else their `profile.md`
+  names in the section whose heading starts with `Always mine`. A
+  section that leaves one of the three out doesn't give it away: only
+  a profile that says plainly that somebody else decides it does.
+  Security decisions are the reviewer's whatever the profile says
+  there, until a specialist that decides alone has the item, so none
+  counts as somebody else's when nobody has it.
   @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
   @spec(partly: "spec-pipeline:requirements.setup.any-computer")
@@ -333,9 +342,10 @@ None
   reviewer. What doesn't depend on it carries on.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `other-specialists-decide-half`: a specialist that doesn't decide
-  alone settles only how the item works. What people get, and who may
-  do what, still goes to the reviewer, and its decision waits for
-  their approval.
+  alone settles only how the item works. What people get still goes
+  to the reviewer, and its decision waits for their approval. Who may
+  see or do what goes to a security specialist that decides alone, if
+  the profile names one, and otherwise to the reviewer.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-answer-recorded`: the specialist returns its decision,
   why, and what it checked, and writes no file. The caller records
