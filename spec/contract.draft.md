@@ -476,11 +476,12 @@ None
   finds and the reviewer decides.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
 - `reviewer-settles-failures`: when a component fails a test case, the
-  reviewer decides what is wrong: the case, the statement or the code.
-  If the requirement is the security specialist's, or the case follows
-  from its half of a shared one (`test-specialist-settles`), and the
-  profile leaves its cases to a test specialist, the specialists
-  settle that instead, and the reviewer is told the result.
+  reviewer decides what is wrong: the case, the statement, the code or
+  the code that runs the case. If the requirement is the security
+  specialist's, or the case follows from its half of a shared one
+  (`test-specialist-settles`), and the profile leaves its cases to a
+  test specialist, the specialists settle that instead, and the
+  reviewer is told the result.
   @spec(spec-pipeline:requirements.test-cases.person-settles-failures)
 - `test-specialist-leaves-the-plan`: it settles nothing the plan
   promises: not a statement's wording, who may do what, an item or a
@@ -504,17 +505,18 @@ None
   what was weak. When it was the reviewer who settled the cases, it
   holds their own words, cut to fit that.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
-- `three-looks-at-most`: a test specialist looks again after the
-  cases are corrected, until it is satisfied or has looked three
-  times. A correction in between doesn't start the count again. A
-  reworded statement does, and so does a case reworded once they were
-  settled. If the cases are still weak after the third look, the
-  specialist that decided the requirement gets it, by name only. It
-  rewords the statement, or hands the requirement back as a conflict
-  it can't settle. If it hands it back, the record no longer says
-  that a specialist decided it, and says that no cases could be
-  settled. The item is then rated again, as `review`, and the
-  reviewer settles it.
+- `three-looks-at-most`: a test specialist looks again after the cases
+  are corrected, until it is satisfied or has looked three times. A
+  correction in between doesn't start the count again. A reworded
+  statement does, and so does a case reworded once they were settled.
+  After the third look, whoever runs it judges whether a few more
+  would finish it, three at most. If the cases are still weak then,
+  the specialist that decided the requirement gets it, by name only.
+  It rewords the statement, or hands the requirement back as a
+  conflict it can't settle. If it hands it back, the record no longer
+  says that a specialist decided it, and says that no cases could be
+  settled. The item is then rated again, as `review`, and the reviewer
+  settles it.
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `rates-no-code`: it rates a plan's items and notes, a contract's
