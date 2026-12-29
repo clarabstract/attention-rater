@@ -391,12 +391,12 @@ None
   stands for that review, unless something new turns up.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `security-change-is-asked`: a change made for security that alters
-  what people can do or notice, however small, waits for the reviewer's
-  yes, whatever its rating. The question says what changes for people,
-  names the danger, says why the change is still worth it and what
-  happens without it. It never asks whether something is safe. A
-  change that nobody would notice is settled without them. They are
-  told how many were turned down, and where that is written.
+  what people can do or notice, however small, waits for the
+  reviewer's yes, whatever its rating. The question says what changes
+  for people, names the danger, says why the change is still worth it
+  and what happens without it. It never asks whether something is
+  safe. A change that nobody would notice is settled without them.
+  They are told how many were turned down, and where that is written.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-hands-back`: a specialist that decides alone never
   overrules the reviewer. It hands back only a choice about what
