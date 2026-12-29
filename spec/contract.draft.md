@@ -442,10 +442,10 @@ None
 
   A requirement is the security specialist's when its entry has origin
   `specialist` and names it, or is `told` with a `specialist-review`
-  block of its that says `agrees`. One whose block of its says
-  `decided` and has a `decision`, as after an approval or in a mixed
-  item, is shared. The cases that follow from that decision are the
-  test specialist's, and those that follow from the reviewer's own
+  block of its that says `agrees`. One whose block has a `decision`
+  and says `decided`, or still `needs-approval`, as after an approval
+  or in a mixed item, is shared. Cases that follow from that decision
+  are the test specialist's. Those that follow from the reviewer's own
   words are the reviewer's, whose words win where the two conflict.
   The cases of every other requirement are the reviewer's too.
 
