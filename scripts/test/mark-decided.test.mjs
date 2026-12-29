@@ -9,7 +9,8 @@ import { textSum } from '../apply-rule.mjs';
 import { decidesAlone, markDecided } from '../mark-decided.mjs';
 
 const f = (value, over = {}) => ({ value, why: 'w', ...over });
-const item = (over = {}) => ({ factors: { decided: f('no', { origin: 'own' }), uncertainty: f('high'), impact: f('high'), leverage: f('high') }, specialist: null, level: 'review', route: 'reviewer', step: 2, ...over });
+// one routed to a specialist has nothing left that is the reviewer's
+const item = (over = {}) => ({ factors: { decided: f('no', { origin: 'own' }), uncertainty: f('high'), impact: f('high'), leverage: f(over.specialist ? 'low' : 'high') }, specialist: null, level: 'review', route: 'reviewer', step: 2, ...over });
 const docOf = (items) => ({ version: 1, reviewer: 'ann', skill: 's', scope: 'p', items });
 // "Cases only" lets a test specialist settle test cases, never an item
 const CASES_ONLY = '| Area | Specialist | Decides alone |\n| --- | --- | --- |\n| Tests | Specialist agent: test adequacy, then me for its findings on any others | Cases only, for what the security specialist decided |\n| Auth | Specialist agent: security | Yes |\n';
@@ -91,7 +92,14 @@ test('an item the reviewer pulled back is never marked on a decision from before
   assert.equal(mark(by('2026-12-24'), back('2026-12-25', 'skip')), 'skip', 'one that leaves it at Skip pulls nothing back');
   // their own words: usually said while correcting
   assert.equal(mark(told('2026-12-25'), back('2026-12-25')), 'skip');
-  assert.equal(mark(told('2026-12-25'), back(null)), 'skip');
+  assert.throws(() => mark(told('2026-12-25'), back(null)), /not logged yet.*calibrate/);
+  assert.equal(mark(told('2026-12-25'), back(null, 'skip')), 'skip');
+  // "I didn't decide this" counts, also when the other factors leave it at Skip
+  const disowned = (date, to = 'no') => ({ date, factor: 'decided', to, level: { from: 'skip', to: 'skip' } });
+  assert.throws(() => mark(told('2026-12-24'), disowned('2026-12-25')), /corrected/);
+  assert.throws(() => mark(told('2026-12-24'), disowned(null, 'partly')), /calibrate/);
+  assert.equal(mark(told('2026-12-24'), disowned('2026-12-25', 'yes')), 'skip');
+  assert.equal(mark(told('2026-12-26'), disowned('2026-12-25')), 'skip');
   assert.throws(() => mark(told('2026-12-24'), back('2026-12-25')), /corrected/);
 });
 
@@ -130,6 +138,51 @@ test('the command finds the reviewer\u2019s corrections in their log and in the 
   assert.throws(() => run('notes.n'), /corrected the rating of notes\.n/);
   answers('  - on: a\n    factors:\n      decided: yes\n  - on: a\n    comment: fine\n');
   assert.equal(run('a'), 'a: skip\n');
+});
+
+test('what the specialist handed back only the reviewer settles', () => {
+  const back = { specialist: 'security', outcome: 'cant-decide', why: 'w' };
+  const doc = docOf({ a: item({ specialist: 'security', specialistReview: back }) });
+  assert.throws(() => markDecided(doc, 'a', { origin: 'specialist', specialist: 'security', decision: 'd', date: '2026-12-24' }, { alone }), /handed a back/);
+  assert.equal(markDecided(doc, 'a', { origin: 'told', quote: 'q' }).items.a.level, 'skip');
+});
+
+test('a specialist never settles the part of a routed item that is the reviewer\u2019s', () => {
+  const entry = { origin: 'specialist', specialist: 'security', decision: 'd' };
+  const { factors } = item();
+  const mixed = docOf({ a: item({ specialist: 'security', factors }) });
+  assert.throws(() => markDecided(mixed, 'a', entry, { alone }), /part of a is the reviewer's.*cant-decide/);
+  // once both decided their part, nothing is open
+  const both = { origin: 'told', quote: 'q', 'specialist-review': { specialist: 'security', outcome: 'decided', decision: 'd' } };
+  assert.deepEqual([markDecided(mixed, 'a', both).items.a.level, markDecided(mixed, 'a', both).items.a.route], ['skip', 'reviewer']);
+});
+
+test('a line of the log that can\u2019t be read stops only the items it may be about', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mark-'));
+  mkdirSync(join(dir, 'people/ann'), { recursive: true });
+  writeFileSync(join(dir, 'people/ann/profile.md'), PROFILE);
+  const file = join(dir, 'attention.json');
+  const record = join(dir, 'provenance.yaml');
+  writeFileSync(record, 'a:\n  origin: told\n  quote: q\n  date: 2026-12-24\n');
+  const script = join(dirname(fileURLToPath(import.meta.url)), '../mark-decided.mjs');
+  const run = (line) => {
+    writeFileSync(file, JSON.stringify(docOf({ a: item() })));
+    writeFileSync(join(dir, 'people/ann/calibration.jsonl'), `${line}\n`);
+    return execFileSync(process.execPath, [script, file, '--item', 'a', '--provenance', record, '--reviewers-root', join(dir, 'people')], { encoding: 'utf8', stdio: 'pipe', env: ENV });
+  };
+  const long = (over = {}) => JSON.stringify({ date: '2026-12-25', scope: 'p', skill: 's', item: 'a', kind: 'correction', factor: 'decided', from: 'yes', to: 'no', why: 'w'.repeat(201), level: { from: 'skip', to: 'review' }, ...over });
+  // it breaks a rule made since, but says all that matters here
+  assert.throws(() => run(long()), /corrected the rating of a/);
+  for (const over of [{ date: '2026-12-23' }, { item: 'b' }, { scope: 'other' }, { skill: 'other' }, { kind: 'miss' }]) assert.equal(run(long(over)), 'a: skip\n', JSON.stringify(over));
+  assert.equal(run(long({ factor: 'impact', to: 'low', level: { from: 'maybe', to: 'skip' } })), 'a: skip\n');
+  // what is missing may be the thing that matters
+  for (const over of [{ date: 'yesterday' }, { item: undefined }, { level: undefined, factor: undefined }]) assert.throws(() => run(long(over)), /line 1 of .*calibration\.jsonl/, JSON.stringify(over));
+  // cut off, or damaged
+  assert.throws(() => run('{"date":"2026-12-25","scope":"p","sk'), /line 1/);
+  assert.throws(() => run(long().slice(0, -5)), /line 1/);
+  assert.equal(run(long({ item: 'b' }).slice(0, -5)), 'a: skip\n');
+  assert.equal(run('null'.replace('null', long({ item: 'b', date: 'x' }))), 'a: skip\n');
+  assert.throws(() => run('null'), /line 1/);
 });
 
 test('the reviewer deciding it leaves one a specialist has not seen with it, and settles one it handed back', () => {
@@ -260,10 +313,18 @@ test('the command takes the reviewers root from REVIEWERS_ROOT, and the flag ove
   assert.equal(run(join(dir, 'nowhere'), '--reviewers-root', people), 'a: skip\n');
   assert.throws(() => run(null), /REVIEWERS_ROOT/);
   assert.throws(() => run(''), /REVIEWERS_ROOT/);
+  // for the reviewer's own decision too: their log may say they went back on it
+  writeFileSync(record, 'a:\n  origin: told\n  quote: q\n  date: 2026-12-01\n');
+  assert.throws(() => run(null), /REVIEWERS_ROOT/);
+  assert.equal(readFileSync(file, 'utf8'), text);
+  assert.match(run(people), /^a: skip/);
 });
 
 test('--wording takes a sum that starts with a hyphen, with a space or an equals sign', () => {
   const dir = mkdtempSync(join(tmpdir(), 'mark-'));
+  mkdirSync(join(dir, 'people/ann'), { recursive: true });
+  writeFileSync(join(dir, 'people/ann/profile.md'), PROFILE);
+  const env = { ...ENV, REVIEWERS_ROOT: join(dir, 'people') };
   const file = join(dir, 'findings-attention.json');
   const of = join(dir, 'findings.yaml');
   const record = join(dir, 'provenance.yaml');
@@ -271,7 +332,7 @@ test('--wording takes a sum that starts with a hyphen, with a space or an equals
   writeFileSync(of, 'findings: []\n');
   const run = (...args) => {
     writeFileSync(file, JSON.stringify({ ...docOf({ 'finding:x': item() }), of: textSum('findings: []\n') }));
-    return execFileSync(process.execPath, [script, file, ...args], { encoding: 'utf8', stdio: 'pipe', env: ENV });
+    return execFileSync(process.execPath, [script, file, ...args], { encoding: 'utf8', stdio: 'pipe', env });
   };
   const rest = ['--item', 'finding:x', '--provenance', record, '--of', of];
   for (const sum of ['-JX8knsL8cvgz1LW', '--X8knsL8cvgz1LW', '-of']) {
@@ -286,7 +347,7 @@ test('--wording takes a sum that starts with a hyphen, with a space or an equals
     assert.throws(() => run(...rest, ...empty), /--wording is empty/);
     const plain = JSON.stringify(docOf({ a: item({ of: 'AAAAAAAAAAAAAAAA' }) }));
     writeFileSync(file, plain);
-    assert.throws(() => execFileSync(process.execPath, [script, file, '--item', 'a', '--provenance', record, ...empty], { encoding: 'utf8', stdio: 'pipe', env: ENV }), /--wording is empty/);
+    assert.throws(() => execFileSync(process.execPath, [script, file, '--item', 'a', '--provenance', record, ...empty], { encoding: 'utf8', stdio: 'pipe', env }), /--wording is empty/);
     assert.equal(readFileSync(file, 'utf8'), plain);
   }
   // a forgotten sum doesn't swallow the option after it

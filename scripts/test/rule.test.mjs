@@ -55,7 +55,7 @@ test('a specialist decision recorded as decided skips the item', () => {
   assert.equal(rate({ decided: 'yes', uncertainty: 'high', impact: 'high', leverage: 'low' }).level, 'skip');
 });
 
-test('a specialist that decides alone takes an item off the reviewer, policy half included', () => {
+test('a specialist that decides alone takes an item off the reviewer when nothing in it is theirs', () => {
   // Routed first; then its decision covers the whole item (SKILL.md, "Specialist review").
   const factors = { uncertainty: 'medium', impact: 'high', leverage: 'low' };
   assert.equal(rate({ ...factors, decided: 'no' }, { specialist: 'security' }).route, 'specialist:security');

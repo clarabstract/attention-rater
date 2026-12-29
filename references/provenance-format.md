@@ -23,11 +23,13 @@ YAML, one entry per item.
 
 | Origin | Means | Fields |
 | --- | --- | --- |
-| `told` | The person decided this | `quote`: a short quote of their words (required). `date`: YYYY-MM-DD |
+| `told` | The person decided this | `quote`: a short quote of their words (required). `date`: YYYY-MM-DD, the day in UTC |
 | `built-on` | The agent extended a decision | `on`: the key of the entry it builds on. `added`: what the agent added, in one line |
 | `own` | The agent decided it, or part of it, alone | `added` (spec-component): what the agent decided, in one line, when the rest of the item comes from its requirements |
 | `from-solution` | (spec-component only) It says nothing beyond the plan's slices | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
-| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line, at most 200 characters, because `mark-decided.mjs` copies it into the ratings and refuses a longer one. `why`: one line. `checked`: a list of what it looked at. `date` |
+| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line, at most 200 characters, because `mark-decided.mjs` copies it into the ratings and refuses a longer one. `why`: one line. `checked`: a list of what it looked at. `date`, as for `told` |
+
+Every date in the record is the day in UTC (`node -p "new Date().toISOString().slice(0, 10)"`), as in the reviewer's calibration log: `mark-decided.mjs` compares the two to see which came first.
 
 ```yaml
 requirements.bookings.no-overlap:
@@ -67,7 +69,7 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree. A `needs-approval` or `agrees` block stays as it was. On a finding (`finding:<id>`), a `needs-approval` block becomes `decided` too: the reviewer has decided it themselves, so nothing is left to approve. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
+`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree, so the requirement and its test cases are the reviewer's from then on. A `needs-approval` or `agrees` block stays as it was. On a finding (`finding:<id>`), a `needs-approval` block becomes `decided` too: the reviewer has decided it themselves, so nothing is left to approve. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
 
 `from-solution` cites requirement keys only, never statement text or cases. Keys are allowed across the plan/package line.
 
@@ -87,6 +89,8 @@ requirements.access.session-expiry:
   date: 2026-12-06
 ```
 
+Only for an item where nothing that is always the reviewer's is left undecided. In a mixed one the specialist decides its own half and hands back the rest ([below](#specialist-couldnt-decide)).
+
 `decision`, `why` and `checked` never hold case text. `checked` lists references, or `path:line` relative to the folder under review.
 
 It replaces the item's entry, except a `told` one: a specialist never overrules the reviewer. A `told` entry keeps its quote and gets a `specialist-review` block with `outcome: agrees` (and `why`, `checked` and `date`), or `cant-decide` as below when the specialist disagrees.
@@ -95,7 +99,7 @@ The rater judges the specialist's decision for uncertainty the same way it judge
 
 ## Cases checked
 
-When a [test specialist](../SKILL.md#test-cases) is satisfied with the test cases of a requirement that a specialist decided or agreed with, the planner adds a `cases-checked` block to the requirement's entry, whatever its origin. It says nothing about the requirement itself, and the rater ignores it.
+When a [test specialist](../SKILL.md#test-cases) is satisfied with the test cases of a requirement that the security specialist decided or agreed with, the planner adds a `cases-checked` block to the requirement's entry, whatever its origin. It says nothing about the requirement itself, and the rater ignores it.
 
 ```yaml
 requirements.access.session-expiry:
@@ -203,4 +207,19 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show that the specialist reviewed it and couldn't decide, instead of that it hasn't reviewed it yet. The page reads this file, so it shows as soon as the block is written. If the specialist later decides, replace the entry with a `specialist` one.
+`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show that the specialist reviewed it and couldn't decide, instead of that it hasn't reviewed it yet. The page reads this file, so it shows as soon as the block is written. Only the reviewer's own decision settles it, as a `told` entry: a `specialist` one doesn't, and `mark-decided.mjs` refuses it. If the item changes so that nothing of the reviewer's is left in it, remove the block and have the item rated afresh.
+
+When the item is mixed and the specialist decided its own half, the block also has `decision`, which says what it decided, and `why` says what is left:
+
+```yaml
+requirements.bookings.change-or-cancel:
+  origin: own
+  specialist-review:
+    specialist: security
+    outcome: cant-decide
+    decision: only the person who made a booking may change or cancel it
+    why: how late people may cancel is a product choice
+    date: 2026-12-06
+```
+
+Once the reviewer has decided the rest, keep the specialist's half beside their `told` entry, as a `specialist-review` block with `outcome: decided` and that `decision`. The review page drops a `cant-decide` block when it writes the entry, so put it back.

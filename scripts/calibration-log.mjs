@@ -112,10 +112,10 @@ export function readLog(file) {
     try {
       const e = JSON.parse(line);
       const errors = validateEntry(e);
-      if (errors.length) bad.push({ line: i + 1, errors });
+      if (errors.length) bad.push({ line: i + 1, errors, text: line });
       else entries.push(e);
     } catch {
-      bad.push({ line: i + 1, errors: ['not JSON'] });
+      bad.push({ line: i + 1, errors: ['not JSON'], text: line });
     }
   });
   return { entries, bad };
