@@ -100,9 +100,11 @@ For the orchestrator or the calling skill, whichever runs it when items are rout
 **A specialist that decides alone is the review** of what is in its area. Nothing in that waits for the reviewer:
 
 - Start it as soon as items are routed to it, as an independent agent that didn't write them, started by the caller on a different model from their author's whenever one is available. Don't ask the reviewer about a routed item, or present it as theirs to decide, while the specialist is looking.
-- It decides everything in its area, and for security that includes who may see or do what. What is always the reviewer's (functionality, usability, product design, and what their profile adds) it never decides, even in an item routed to it: when they haven't decided that yet, it decides its own half and hands the rest back. Not being sure isn't a reason to hand an item back: it takes the safer option, and between equally safe ones the easier to undo.
+- It decides everything in its area, and for security that includes who may see or do what. What is always the reviewer's (functionality, usability, product design, and what their profile adds) it never decides, even in an item routed to it: when they haven't decided that yet, it decides its own half and hands the rest back. Not being sure isn't a reason to hand an item back: it takes the safer option that is [worth what it costs people](#is-the-fix-worth-it), and between equally safe ones the easier to undo.
 - The writing agent changes the item to match the decision and carries on.
 - It returns the decision, the reasons and what it checked, and writes no files. The caller records them in the provenance record ([the `specialist` origin](references/provenance-format.md#specialist)), so the reviewer can audit it later. The reviewer gets one line saying how many items were decided and where the record is.
+
+What it decides stands without the reviewer, with one exception: a security decision that [changes what people can do or notice](#is-the-fix-worth-it) waits for their yes.
 
 It hands an item back (`cant-decide`) in two cases only:
 
@@ -111,6 +113,27 @@ It hands an item back (`cant-decide`) in two cases only:
 
 Only that item waits for the reviewer. Everything that doesn't depend on it carries on.
 
+### Is the fix worth it
+
+A security specialist looks for danger, so left alone it adds a safeguard for each one, whatever that does to the people using the thing. So a second agent, the **trade-off reviewer**, weighs each fix and can say no to it. This is part of the specialist's review, and never a review, a round or a wait of its own:
+
+- Whoever starts the security specialist starts the trade-off reviewer with it, on the same bundle and under the same rules. It's neither the author nor the specialist, and on a different model from the specialist's when one is available. The specialist can start it as its own subagent.
+- **The specialist makes its case up front.** The moment it wants something changed, a new finding or an item it would word more strictly, it sends that over and goes on with the rest: the danger (who could do what, what would be lost, how likely that is here), what the fix changes for people (what they can no longer do, an extra step and how often, a delay), and the mildest fix that would do.
+- **The answer is `worth it` or `no`, with a reason,** judged by the real risk in this solution, its stakes and who uses it, not by what could be thought of. It doesn't look for dangers of its own, and doesn't word the fix.
+- **Both work with the answer.** After a `no` the specialist may offer a milder fix once, or it leaves the thing as it is. The `no` stands for the whole review and is raised again only when something new turns up: a fact neither had, not a better argument. It never overrules what the reviewer decided.
+- The specialist's review ends when each of its fixes has an answer. Its report has them all.
+
+**What people can do or notice is the reviewer's, however small the change.** When a fix that is worth it changes any of that, a new limit, an extra step, a message, something no longer possible, it isn't final on the specialists' word. The caller records it as [`needs-approval`](references/provenance-format.md#specialist-decided-not-approved-yet), whatever its rating, and asks the reviewer. The question says, in plain words:
+
+1. what changes for the people using it, and how often they'd meet it;
+2. the danger by name: who could do what without it, and what would be lost;
+3. why it's still worth it, as the trade-off reviewer saw it;
+4. what happens if they say no.
+
+It never asks whether something is safe: that's settled. "People have to sign in again after 12 hours instead of 30 days, so about twice a day. Without it, whoever finds a phone left on a table can read every booking for a month. Worth it, because the phones are shared. If you say no, it stays at 30 days." A fix nobody would notice is decided without them, as before.
+
+A fix that was turned down is recorded in the entry's `why`, with the danger that stays, and the reviewer gets one line saying how many there were and where to read them. The danger that stays is an open weakness, so the caller's skill holds those words back from what it commits.
+
 **The review bundle.** A specialist's decisions shape what gets built, so it never sees holdout test cases. It's barred from the solution and package folders entirely, `review/` and `spec/requirements/` included, with no exception for any file. It gets a bundle: a folder of copies, holding only
 
 - for a plan: its `spec/solution-spec` file (the draft, before approval), and the requirement statements as `node <solution-planner>/scripts/print-statements.mjs <solution folder>` prints them. It includes drafts, which the solution folder's own statement script skips, and never prints a case. If it fails, stop and say so; don't copy the requirement files instead
@@ -118,7 +141,7 @@ Only that item waits for the reviewer. Everything that doesn't depend on it carr
 - a copy of `review/attention.json`, for the ratings and the reviewer's own decisions. Nothing else from `review/`: findings to judge go in the brief, with their ratings.
 - what whoever made the copy adds, as project-orchestrator's copy script does: `COPY-LEFT-OUT.txt`, which lists what was left out of a package's copy, and `.claude/settings.local.json`, with the rule that denies the specialist's session the solutions folder
 
-The brief names the items to decide, and carries any finding to judge and any decision of the reviewer's the bundle doesn't show, both checked for case text. It gives no path but the bundle's.
+The brief names the items to decide, says who the trade-off reviewer is for a security specialist, and carries any finding to judge and any decision of the reviewer's the bundle doesn't show, both checked for case text. It gives no path but the bundle's.
 
 An orchestrator, if there is one, has the bundle made and starts the specialist; otherwise the calling skill does both, with the bundle in a temporary folder. Copy by command, never by retyping, and delete the bundle once the decision is recorded. The caller may send an item back once before recording it, with a line from a component's contract that already covers the wording: the specialist then trims it or keeps it, and that answer stands.
 

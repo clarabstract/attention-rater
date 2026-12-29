@@ -376,10 +376,28 @@ None
   at once, as an agent that didn't write them, on a different model
   from their author's whenever one is available, and the reviewer
   isn't asked about them meanwhile. When it isn't sure it takes the
-  safer option, and of two equally safe ones the one that is easier to
-  undo. The writer changes the item to match.
+  safer option that is worth it (`security-fix-weighed`), and of two
+  equally safe ones the one that is easier to undo. The writer changes
+  the item to match.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
+- `security-fix-weighed`: each change that the security specialist
+  wants is weighed by a second agent, the trade-off reviewer, which is
+  neither the author nor the specialist. It can turn the change down
+  when the real risk isn't worth what people lose by it. The
+  specialist hands it each one at once, with the danger, what it
+  changes for people and the mildest fix, and both go by the answer.
+  This happens within the specialist's review and adds no round. A no
+  stands for that review, unless something new turns up.
+  @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
+- `security-change-is-asked`: a change made for security that alters
+  what people can do or notice, however small, waits for the reviewer's
+  yes, whatever its rating. The question says what changes for people,
+  names the danger, says why the change is still worth it and what
+  happens without it. It never asks whether something is safe. A
+  change that nobody would notice is settled without them. They are
+  told how many were turned down, and where that is written.
+  @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-hands-back`: a specialist that decides alone never
   overrules the reviewer. It hands back only a choice about what
   people get, the reviewer's half of a mixed item included, or a

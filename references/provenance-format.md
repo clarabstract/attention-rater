@@ -178,7 +178,7 @@ The finding itself is deleted once the plan is approved, so this is all that's l
 
 ## Specialist decided, not approved yet
 
-A specialist's decision is normally recorded as above at once, and one that decides alone needs nobody's approval. When something does hold it for the reviewer (they asked to approve it, or a permission check refused the edit that records it), don't leave the record silent: the review page would say the specialist hasn't reviewed the item. Add a `specialist-review` block to the item's existing entry. The origin, and so the item's rating, doesn't change.
+A specialist's decision is normally recorded as above at once, and one that decides alone needs nobody's approval. When something does hold it for the reviewer (it's a security fix that [changes what people can do or notice](../SKILL.md#is-the-fix-worth-it), they asked to approve it, or a permission check refused the edit that records it), don't leave the record silent: the review page would say the specialist hasn't reviewed the item. Add a `specialist-review` block to the item's existing entry. The origin, and so the item's rating, doesn't change.
 
 ```yaml
 requirements.access.session-expiry:
@@ -190,6 +190,8 @@ requirements.access.session-expiry:
     why: shared machines make a longer session the likeliest way in
     date: 2026-12-06
 ```
+
+For such a fix, `why` names the danger and says why the trade-off reviewer found it worth what it changes for people.
 
 Once the reviewer approves, replace the entry with a `told` one that quotes their approval and keeps this block, its `decision` included, with `outcome: decided`, and mark the item decided (`scripts/mark-decided.mjs`).
 
