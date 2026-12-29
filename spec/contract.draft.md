@@ -362,7 +362,9 @@ None
   or nothing, means no. A specialist's name ends at the first
   comma: what follows is a remark. It is the same with or without
   `Specialist agent:` before it, in any case, and with spaces,
-  hyphens or underscores between its words.
+  hyphens or underscores between its words. The security specialist's
+  name contains the word `security`, which is how scripts tell it
+  from the others.
   @spec(partly: "spec-pipeline:requirements.setup.any-computer")
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-decides-alone`: a specialist that decides alone is the
@@ -431,7 +433,7 @@ None
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `test-specialist-settles`: where the profile says `Cases only`, a
   test specialist settles by itself, for each requirement that the
-  security specialist decided or agreed with:
+  security specialist decided or agreed with, or for its half of one:
   - whether its cases would catch an implementation that breaks the
     statement
   - which cases to add, change or drop
@@ -440,9 +442,12 @@ None
 
   A requirement is the security specialist's when its entry has origin
   `specialist` and names it, or is `told` with a `specialist-review`
-  block of its that says `agrees`. One whose block says `decided` is
-  the reviewer's, who recorded their own decision after it. The cases
-  of every other requirement are theirs too.
+  block of its that says `agrees`. One whose block of its says
+  `decided` and has a `decision`, as after an approval or in a mixed
+  item, is shared. The cases that follow from that decision are the
+  test specialist's, and those that follow from the reviewer's own
+  words are the reviewer's, whose words win where the two conflict.
+  The cases of every other requirement are the reviewer's too.
 
   The reviewer is asked only if the specialists can't settle it, as
   after the third look (`three-looks-at-most`). After a failure they
@@ -454,10 +459,10 @@ None
   @spec(partly: "spec-pipeline:requirements.test-cases.security-cases-checked")
 - `reviewer-settles-failures`: when a component fails a test case, the
   reviewer decides what is wrong: the case, the statement or the code.
-  If the requirement is the security specialist's
-  (`test-specialist-settles`), and the profile leaves its cases to a
-  test specialist, the specialists settle that instead, and the
-  reviewer is told the result.
+  If the requirement is the security specialist's, or the case follows
+  from its half of a shared one (`test-specialist-settles`), and the
+  profile leaves its cases to a test specialist, the specialists
+  settle that instead, and the reviewer is told the result.
   @spec(spec-pipeline:requirements.test-cases.person-settles-failures)
 - `test-specialist-leaves-the-plan`: it settles nothing the plan
   promises: not a statement's wording, who may do what, an item or a
