@@ -95,7 +95,7 @@ A specialist named on an item routes it to that specialist whatever the level. T
 
 ## Specialist review
 
-For the orchestrator or the calling skill, whichever runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**: `Yes`, `No`, or `Cases only` for one whose area is the [test cases](#test-cases), whatever follows that. If it doesn't say, the answer is no.
+For the orchestrator or the calling skill, whichever runs it when items are routed to a specialist. The profile's Specialists table says whether each specialist **decides alone**: `Yes`, `No`, or `Cases only` for one whose area is the [test cases](#test-cases), whatever follows that. If it doesn't say, the answer is no. The security specialist's name there has to contain the word "security": that is how the scripts tell which one it is.
 
 **A specialist that decides alone is the review** of what is in its area. Nothing in that waits for the reviewer:
 
@@ -132,9 +132,9 @@ The one exception is a specialist whose area is the test cases themselves: it wo
 
 ### Test cases
 
-A specialist that decides alone never sees the test cases, and the reviewer isn't asked about what it decided. So nobody would notice a case that a wrong implementation passes. A test specialist looks for those. Where the profile says `Cases only`, it settles by itself the cases of every requirement the security specialist decided or agreed with, and the reviewer is asked about them only if the specialists can't settle them. The cases of every other requirement stay with the reviewer, those of one that another specialist decided included.
+A specialist that decides alone never sees the test cases, and the reviewer isn't asked about what it decided. So nobody would notice a case that a wrong implementation passes. A test specialist looks for those. Where the profile says `Cases only`, it settles by itself the cases of every requirement the security specialist decided or agreed with, and the reviewer is asked about them only if the specialists can't settle them. The cases of every other requirement stay with the reviewer, those of one that another specialist decided included, and in a shared one (below) the cases of their half.
 
-**Whose a requirement is** comes from its provenance entry. The security specialist decided it when the origin is `specialist` and names it, and agreed with it when a `told` entry's `specialist-review` block says `agrees`. A `told` entry whose block says `decided` is the reviewer's: they recorded their own decision after the specialist's, and nothing says the two agree.
+**Whose a requirement is** comes from its provenance entry. The security specialist decided it when the origin is `specialist` and names it, and agreed with it when a `told` entry's `specialist-review` block says `agrees`. A `told` entry whose block says `decided`, names the security specialist and has a `decision` is shared, whether that came from a mixed item, from `needs-approval` or from the reviewer deciding it later. The cases that follow from the specialist's decision are the test specialist's to check, their failures included, because the reviewer isn't shown them. Those that follow from the reviewer's own words are the reviewer's, and so is any case where the two conflict: their words win. A block with no `decision` leaves them all to the reviewer.
 
 **It settles** whether the cases would catch an implementation that breaks the statement, which cases to add, change or drop, and, when a component fails a case of a requirement the security specialist decided or agreed with, whether the case follows from the statement. After such a failure the reviewer is told the result, by requirement name and never with a case's text: what was wrong (the case, the statement or the code), and whether a case was changed or dropped for it.
 

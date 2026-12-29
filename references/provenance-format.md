@@ -27,7 +27,7 @@ YAML, one entry per item.
 | `built-on` | The agent extended a decision | `on`: the key of the entry it builds on. `added`: what the agent added, in one line |
 | `own` | The agent decided it, or part of it, alone | `added` (spec-component): what the agent decided, in one line, when the rest of the item comes from its requirements |
 | `from-solution` | (spec-component only) It says nothing beyond the plan's slices | `requirements`: a list of the slice requirement keys it comes from, such as `room-booking:requirements.bookings.no-overlap` |
-| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. `decision`: one line, at most 200 characters, because `mark-decided.mjs` copies it into the ratings and refuses a longer one. `why`: one line. `checked`: a list of what it looked at. `date`, as for `told` |
+| `specialist` | A specialist decided it (see below) | `specialist`: the name from the reviewer profile. The security specialist's contains "security", which is how scripts tell. `decision`: one line, at most 200 characters, because `mark-decided.mjs` copies it into the ratings and refuses a longer one. `why`: one line. `checked`: a list of what it looked at. `date`, as for `told` |
 
 Every date in the record is the day in UTC (`node -p "new Date().toISOString().slice(0, 10)"`), as in the reviewer's calibration log: `mark-decided.mjs` compares the two to see which came first.
 
@@ -69,7 +69,7 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree, so the requirement and its test cases are the reviewer's from then on. A `needs-approval` or `agrees` block stays as it was. On a finding (`finding:<id>`), a `needs-approval` block becomes `decided` too: the reviewer has decided it themselves, so nothing is left to approve. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
+`decided` means the specialist had decided the item before the reviewer recorded their own decision. It doesn't say the two agree: where they conflict, the reviewer's words win. The test cases that follow from the security specialist's `decision` are still a test specialist's to check, and the rest are the reviewer's ([whose a requirement is](../SKILL.md#test-cases)). So keep the `decision` in the block. A `needs-approval` or `agrees` block stays as it was. On a finding (`finding:<id>`), a `needs-approval` block becomes `decided` too: the reviewer has decided it themselves, so nothing is left to approve. A `cant-decide` block goes, because the reviewer's decision settles it. If the item already has a `told` entry with a different quote, the page refuses, and the entry stays as it is.
 
 `from-solution` cites requirement keys only, never statement text or cases. Keys are allowed across the plan/package line.
 
@@ -99,7 +99,7 @@ The rater judges the specialist's decision for uncertainty the same way it judge
 
 ## Cases checked
 
-When a [test specialist](../SKILL.md#test-cases) is satisfied with the test cases of a requirement that the security specialist decided or agreed with, the planner adds a `cases-checked` block to the requirement's entry, whatever its origin. It says nothing about the requirement itself, and the rater ignores it.
+When a [test specialist](../SKILL.md#test-cases) is satisfied with the test cases of a requirement that the security specialist decided or agreed with, or of its half of one, the planner adds a `cases-checked` block to the requirement's entry, whatever its origin. It says nothing about the requirement itself, and the rater ignores it.
 
 ```yaml
 requirements.access.session-expiry:
@@ -191,7 +191,7 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-Once the reviewer approves, replace the entry with a `told` one that quotes their approval and keeps this block, with `outcome: decided`, and mark the item decided (`scripts/mark-decided.mjs`).
+Once the reviewer approves, replace the entry with a `told` one that quotes their approval and keeps this block, its `decision` included, with `outcome: decided`, and mark the item decided (`scripts/mark-decided.mjs`).
 
 ## Specialist couldn't decide
 
@@ -222,4 +222,4 @@ requirements.bookings.change-or-cancel:
     date: 2026-12-06
 ```
 
-Once the reviewer has decided the rest, keep the specialist's half beside their `told` entry, as a `specialist-review` block with `outcome: decided` and that `decision`. The review page drops a `cant-decide` block when it writes the entry, so put it back.
+Once the reviewer has decided the rest, keep the specialist's half beside their `told` entry, as a `specialist-review` block with `outcome: decided` and that `decision`. The review page drops a `cant-decide` block when it writes the entry, so put it back. Without it nobody checks the test cases that follow from the specialist's half: a test specialist takes those, and the reviewer the ones that follow from their own.
