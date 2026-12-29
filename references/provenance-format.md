@@ -207,9 +207,9 @@ requirements.access.session-expiry:
     date: 2026-12-06
 ```
 
-`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer as Review, so the page can show that the specialist reviewed it and couldn't decide, instead of that it hasn't reviewed it yet. The page reads this file, so it shows as soon as the block is written. Only the reviewer's own decision settles it, as a `told` entry: a `specialist` one doesn't, and `mark-decided.mjs` refuses it. If the item changes so that nothing of the reviewer's is left in it, remove the block and have the item rated afresh.
+`why` is one line, without case text. The rater copies it into the ratings file, and the item comes back to the reviewer, as Review unless the block has a `decision` (below), so the page can show that the specialist reviewed it and couldn't decide, instead of that it hasn't reviewed it yet. The page reads this file, so it shows as soon as the block is written. Only the reviewer's own decision settles it, as a `told` entry: a `specialist` one doesn't, and `mark-decided.mjs` refuses it. If the item changes so that nothing of the reviewer's is left in it, remove the block and have the item rated afresh.
 
-When the item is mixed and the specialist decided its own half, the block also has `decision`, which says what it decided, and `why` says what is left:
+When the item is mixed and the specialist decided its own half, the block also has `decision`, which says what it decided, and `why` says what is left. Only what is left is rated, agent uncertainty as usual, so it can come out as Maybe or Skip:
 
 ```yaml
 requirements.bookings.change-or-cancel:

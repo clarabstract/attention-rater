@@ -102,3 +102,10 @@ test('a specialist that can\'t decide hands the item back to the reviewer, still
     { level: 'review', route: 'reviewer', step: 2 });
   assert.throws(() => rate({ decided: 'no', uncertainty: 'high', impact: 'high', leverage: 'low' }, { specialistCantDecide: true }), TypeError);
 });
+
+test('the reviewer\u2019s half of a mixed item is rated as usual once the specialist decided its own', () => {
+  const half = (uncertainty, impact) => rate({ decided: 'partly', uncertainty, impact, leverage: 'high' }, { specialist: 'security', specialistCantDecide: true });
+  assert.deepEqual(half('low', 'low'), { level: 'skip', route: 'reviewer', step: 4 });
+  assert.deepEqual(half('low', 'medium'), { level: 'maybe', route: 'reviewer', step: 4 });
+  assert.deepEqual(half('medium', 'low'), { level: 'review', route: 'reviewer', step: 3 });
+});
