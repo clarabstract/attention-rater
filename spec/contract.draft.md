@@ -12,7 +12,7 @@ themselves, and follow its rules for a specialist's review.
 | Name | Required | Meaning | Serves |
 | --- | --- | --- | --- |
 | `items` | Yes | The reference of each item to rate, in the caller's own scheme, where to read it, and, but for a finding, the sum of what it says now: 16 letters, digits, `_` or `-`. A plan's note is `notes.<key>`, a reviewer's finding `finding:<id>` | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
-| `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md). An item with no entry, or a `told` one with no quote, is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
+| `provenance` | Yes | The caller's record of where each item came from, in the [provenance format](https://github.com/clarabstract/attention-rater/blob/v0.4/references/provenance-format.md). An item with no entry, or a `told` one with no quote, is rated as one nobody decided, and named in the report | @spec(partly: "spec-pipeline:requirements.review.origin-shown") |
 | `stakes` | Yes | What happens if the thing being planned or built goes wrong. Impact is judged by it. A package's are read from its slices | @spec(partly: "spec-pipeline:requirements.review.only-what-needs-them") |
 | `reviewers-root` | Yes | The folder that holds a folder for each reviewer. `REVIEWERS_ROOT` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 | `reviewer` | Yes | The reviewer's name, which is the name of their folder. It holds `profile.md`, and their log once there is one. `REVIEWER` does instead. There is no default: with neither, it stops and says so | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
@@ -122,7 +122,7 @@ None
   specialist's answer, a decision on a finding and a check of test
   cases are recorded. This skill reads that record and never writes
   it. Format, with an example of each:
-  https://github.com/clarabstract/attention-rater/blob/v0.2/references/provenance-format.md
+  https://github.com/clarabstract/attention-rater/blob/v0.4/references/provenance-format.md
   @spec(partly: "spec-pipeline:requirements.review.origin-shown")
 - `rates-only-additions`: an item that goes further than a decision
   or than the requirements it cites is `partly` decided, whatever its
