@@ -150,9 +150,12 @@ None
   own. No other specialist's decision or agreement settles it, or
   counts as the reviewer having decided it. `specialist` is also
   `null` once the specialist it carries decided the item or agreed
-  with the reviewer's decision. An item it handed back is rated `high`
-  for uncertainty, so it is `review`, goes back to the reviewer, and
-  carries the specialist's reason. One decided but still to be
+  with the reviewer's decision. An item it handed back goes back to
+  the reviewer and carries the specialist's reason. It is rated `high`
+  for uncertainty, so it is `review`, unless the record's block has a
+  `decision`: then the specialist settled its own half, and only the
+  reviewer's half is rated, uncertainty as usual, so it can be `maybe`
+  or `skip`. One decided but still to be
   approved keeps its specialist.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `reads-the-log`: every rating takes into account the ratings this
@@ -409,9 +412,12 @@ None
   - for a package, `spec/` and the code as they are now, without any
     `review/`, `findings/`, `spec/requirements/` or `acceptance/`
     folder, the repository's history, or anything else git ignores
-    but a slice's `plan-context.yaml`. Where the package shares its
-    folder with its plan, the statements are printed as for a plan
+    but a slice's `plan-context.yaml`
   - `review/attention.json`, and nothing else from `review/`
+  - what whoever made the copy adds: `COPY-LEFT-OUT.txt`, which lists
+    what was left out of a package's copy, and
+    `.claude/settings.local.json`, with the rule that denies the
+    specialist's session the folder that holds the plans
 
   The brief names the items, and holds any finding to judge, checked
   for a case's text first. If the statements can't be printed, the
