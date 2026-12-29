@@ -388,7 +388,7 @@ None
   specialist hands it each one at once, with the danger, what it
   changes for people and the mildest fix, and both go by the answer.
   This happens within the specialist's review and adds no round. A no
-  stands for that review, unless something new turns up.
+  stands, in later reviews too, unless something new turns up.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `security-change-is-asked`: a change made for security that alters
   what people can do or notice, however small, waits for the
