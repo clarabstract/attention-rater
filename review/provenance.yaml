@@ -3,7 +3,7 @@
 
 arguments.items:
   origin: own
-  added: "how plan notes and findings are named"
+  added: "how plan notes and findings are named, and that an item of a plan or a contract comes with the sum of what it says now, and the form of that sum"
 arguments.provenance:
   origin: own
   added: "an item with no entry, or with a told one that has no quote, is rated as one nobody decided, and named in the report"
@@ -26,23 +26,36 @@ arguments.previous-ratings:
   origin: own
   added: "the file at output does when none is given, it only supplies items that weren't asked about, and findings are always rated afresh"
 outputs.review/attention.json:
-  origin: own
-  added: "where the ratings go, what each one holds, which items the file has each time and when one is dropped, and that findings are never in it"
+  origin: built-on
+  on: promises.four-factors
+  added: "where the ratings go, what each one holds, which items the file has each time and when one is dropped, that findings are never in it, the time of the last rating, and that a rating names the text it was made of and counts for no other, a plan's as well as a contract's"
 outputs.review/findings-attention.json:
   origin: own
   added: "findings are rated in a file of their own, which counts for nothing once the findings change"
 outputs.<reviewers-root>/<reviewer>/calibration.jsonl:
   origin: own
-  added: "where the log is, one JSON object a line, only ever added to"
+  added: "where the log is, one JSON object a line, only ever added to, and that only the log script and its module write it"
 promises.rates-independently:
-  origin: own
-  added: "the writer's word counts for nothing, no chat or transcript is read, nothing outside what was handed over, and the agent and model are the caller's to choose"
+  origin: specialist
+  specialist: security
+  decision: "Keep, and say that the rater can't tell whether a quote in the record is really the reviewer's: it checks only that the item goes no further than the quote"
+  why: "Whoever writes the items also writes the record, so a made-up quote would end in Skip, and the promise claimed more than the rater can do"
+  checked:
+    - spec-pipeline:requirements.review.independent-of-author
+    - SKILL.md
+    - references/provenance-format.md
+    - docs/design.md
+  date: 2026-12-27
+  added: "that marking an item isn't rating it, when a marking counts, and that the caller's report names every marked item with its quote"
 promises.four-factors:
-  origin: own
-  added: "which four factors, their values, a reason of one line of at most 200 characters, and that only a specialist that decides alone lowers the reviewer's say on what is theirs and on security"
+  origin: told
+  quote: "this should stick to the rules i specified earlier for spec-reviewer"
+  date: 2026-12-27
+  added: "that a specialist lowers leverage only for its own part of an item, and not while something else in it that is always the reviewer's is undecided"
 promises.fixed-rule:
-  origin: own
-  added: "the steps that turn the factors into a level and a route, and that nothing limits how many items are review"
+  origin: told
+  quote: "uh yeah why wouldnt i"
+  date: 2026-12-27
 promises.one-origin-format:
   origin: own
   added: "one format for every kind of item, what it covers, and that this skill never writes the record"
@@ -53,18 +66,38 @@ promises.skips-decided-elsewhere:
   origin: own
   added: "a plan's note that is being decided elsewhere is rated low on three factors"
 promises.rates-a-finding-as-its-fix:
-  origin: own
-  added: "a finding is rated on its fix, its severity is only evidence, and one against the reviewer's decision is never decided"
+  origin: told
+  quote: "this should stick to the rules i specified earlier for spec-reviewer"
+  date: 2026-12-27
 promises.routes-to-specialists:
-  origin: own
-  added: "how an item names its specialist, when that is cleared, and that one handed back is review for the reviewer"
+  origin: specialist
+  specialist: security
+  decision: "Anything about security carries the security specialist that decides alone, whatever other area it is in; with none it is the reviewer's, and no other specialist settles it"
+  why: "An item filed under one other area, or security that isn't about access, could miss the security specialist"
+  checked:
+    - profiles with a security specialist that decides alone, with one that doesn't, and with none
+    - another specialist that decides alone, in an area the item also fits
+    - security that isn't about access
+    - the Review, Maybe and Skip outcomes for an item with no specialist
+    - only the texts the caller quoted, not the whole contract, the profile or the skills
+  date: 2026-12-28
+  added: "how the name is written, when it is cleared, that an item still to be approved keeps it, that one handed back whole returns to the reviewer with the specialist's reason, rated high for uncertainty, that what else is in an item routed for its security stays the reviewer's, and that their half of a mixed item is rated as usual once the specialist decided its own, so they are asked only when it is rated Look, which the person decided for all items: 'yes only for look like i asked for originally' (2026-12-29)"
 promises.reads-the-log:
   origin: from-solution
   requirements:
     - spec-pipeline:requirements.review.ratings-learn
 promises.never-shows-cases:
-  origin: own
-  added: "nothing it writes holds a test case, and the scripts refuse the obvious ones"
+  origin: specialist
+  specialist: security
+  decision: "Keep, tightened: it covers the report and what is copied from the record as well as the ratings file, and what counts is what a test case holds"
+  why: "The instructions already bar case content from the report and from copied quotes and reasons, while the contract said only what it writes"
+  checked:
+    - SKILL.md
+    - promises.reports-to-its-caller
+    - scripts/apply-rule.mjs
+    - scripts/calibration-log.mjs
+    - scripts/test/mark-decided.test.mjs
+  date: 2026-12-27
 promises.reports-to-its-caller:
   origin: own
   added: "what the report lists, and that no program should parse it"
@@ -93,14 +126,18 @@ promises.calibration-log.mjs:
   origin: own
   added: "the exports a review page logs corrections with, and which factors a reviewer can correct"
 promises.profile-says-what-is-theirs:
-  origin: own
-  added: "the section of the profile that says it, what holds without one, and that security stays the reviewer's whatever it says until a specialist that decides alone has the item"
+  origin: told
+  quote: "this should stick to the rules i specified earlier for spec-reviewer"
+  date: 2026-12-27
+  added: "that nothing but the reviewer's own decision takes what is always theirs off them"
 promises.profile-says-who-decides:
   origin: own
-  added: "the table and columns of the profile that say it, their values, and how names are compared"
+  added: "the table and columns of the profile that say it, their values, how names are compared, and that the security specialist's name contains security"
 promises.specialist-decides-alone:
-  origin: own
-  added: "it covers who may do what too, takes the safer option when unsure, and is started by the caller"
+  origin: told
+  quote: "yes to all"
+  date: 2026-12-27
+  added: "that in a mixed item it decides only its own half and hands the reviewer's half back, and that of two answers it takes the safer, or the one easier to undo"
 promises.specialist-hands-back:
   origin: from-solution
   requirements:
@@ -109,17 +146,44 @@ promises.hand-back-holds-one-item:
   origin: own
   added: "only the item handed back waits, and the rest carries on"
 promises.other-specialists-decide-half:
-  origin: own
-  added: "a specialist that doesn't decide alone settles only how an item works, and the reviewer approves it"
+  origin: specialist
+  specialist: security
+  decision: "Security, who may see or do what included, is never another specialist's: it goes to a security specialist that decides alone, and otherwise to the reviewer"
+  why: "A database specialist that decides alone could otherwise settle an access question"
+  checked:
+    - profiles with a security specialist that decides alone, with one that doesn't, and with none
+    - that it agrees with promises.routes-to-specialists
+    - that security stays the reviewer's when no security specialist decides alone
+    - only the texts the caller quoted, not the whole contract, the profile or the skills
+  date: 2026-12-28
+  added: that a specialist which doesn't decide alone settles only how the item works, and its decision waits for approval
 promises.specialist-answer-recorded:
   origin: own
   added: "the caller records the answer and the specialist writes no file, and an item can be sent back once before that"
 promises.specialist-sees-no-cases:
-  origin: own
-  added: "it works from a folder of copies, what that holds, and that this is an instruction and not a barrier"
+  origin: specialist
+  specialist: security
+  decision: "Leave plan folders, history and ignored files out of the copies too, stop at a real case and drop that run's decisions, let made-up ones pass, and take doubt as real"
+  why: "Cases can sit in those folders or in the history, ignored files can hold secrets or test output, and an exception for made-up cases needs a rule for doubt"
+  checked:
+    - SKILL.md
+    - .gitignore
+    - spec/plan/spec-pipeline/README.md
+    - spec/plan/spec-pipeline/plan-context.yaml
+    - spec/plan/spec-pipeline/spec/requirements.yaml
+    - "the copies it was given"
+  date: 2026-12-27
+  added: "the two files the copy script adds, and that a package's copy never has a plan's statements"
 promises.test-specialist-settles:
+  origin: told
+  quote: "yes to all"
+  date: 2026-12-27
+  added: "that it settles only the cases of the security specialist's requirements, how the record shows whose a requirement is, and that in a shared one the cases of the reviewer's half are the reviewer's"
+promises.reviewer-settles-failures:
   origin: own
-  added: "only where the profile says so, that it also settles whether a failed case follows from its statement, and what the reviewer is then told"
+  requirements:
+    - spec-pipeline:requirements.test-cases.person-settles-failures
+  added: that the code that runs a case can be what is wrong, and that the specialists settle a failure in the security specialist's half of a shared requirement
 promises.test-specialist-leaves-the-plan:
   origin: own
   added: "it settles nothing the plan promises, and a statement that can't be tested goes to the specialist that decided it"
@@ -127,11 +191,44 @@ promises.test-specialist-is-independent:
   origin: own
   added: "it wrote neither the plan nor the component either, isn't the specialist that decided the requirement, and runs on another model when there is one"
 promises.test-specialist-changes-nothing:
-  origin: own
-  added: "it changes no file, never words a case, and reports to the planner alone, which records the result, with the reviewer's own words when they settled the cases"
+  origin: specialist
+  specialist: security
+  decision: "Keep, tightened: it reads only the cases it was asked about, and the cases-checked block never says what a case holds or what was weak"
+  why: "What was weak tells a builder what the tests don't check, which does as much harm as a case's text, and the block is in a committed record"
+  checked:
+    - spec-pipeline:requirements.test-cases.security-cases-checked
+    - SKILL.md
+    - references/provenance-format.md
+    - promises.test-specialist-settles
+    - promises.test-specialist-leaves-the-plan
+    - promises.test-specialist-is-independent
+  date: 2026-12-27
+  added: that it changes no file, names the wrong implementation without wording a case and reports only to the planner, and that the block holds the reviewer's own words when they settled the cases
 promises.three-looks-at-most:
-  origin: own
-  added: "a limit of three looks, what starts the count again, and what happens and is recorded after the third"
+  origin: told
+  quote: "all good"
+  date: 2026-12-29
+  added: "that three more looks at most follow"
 promises.rates-no-code:
   origin: own
   added: "what kinds of item it rates, and that code itself isn't one"
+promises.security-fix-weighed:
+  origin: told
+  quote: "all good"
+  date: 2026-12-29
+  added: "what the specialist hands over and when, that a no also stands in later reviews, and that no round is added"
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: "a no also stands in later reviews"
+    date: 2026-12-29
+promises.security-change-is-asked:
+  origin: told
+  quote: "all good"
+  date: 2026-12-29
+  added: "what the question says, and that the person is told how many were turned down"
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: "nothing is built on the unsafe version while it waits"
+    date: 2026-12-29
